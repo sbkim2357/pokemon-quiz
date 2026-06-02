@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포켓몬 퀴즈 · 한국판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafbff;
+    --ink:#23252b;
+    --muted:#6f7484;
+    --faint:#a7adbd;
+    --line:#e6e9f2;
+    --card:#ffffff;
+    --red:#ee3d3d;        /* 포켓볼 레드 */
+    --red-dk:#c92a2a;
+    --blue:#2f6fed;
+    --blue-dk:#1f51c4;
+    --yellow:#ffcb05;     /* 피카츄 옐로 */
+    --good:#1f9d57;
+    --good-bg:#e8f7ee;
+    --bad:#e23b3b;
+    --bad-bg:#fdeceb;
+    --near:#d98a00;
+    --near-bg:#fff5e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,203,5,.10), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(47,111,237,.08), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Gothic A1',system-ui,sans-serif;
+    font-size:17px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;
+    padding:36px 18px 80px;
+  }
+  .wrap{width:100%;max-width:600px}
+
+  /* 헤더 */
+  header.top{text-align:center;margin-bottom:30px}
+  .ball{width:54px;height:54px;border-radius:50%;margin:0 auto 14px;position:relative;
+    background:linear-gradient(180deg,var(--red) 0 50%, #fff 50% 100%);
+    border:3px solid #23252b;box-shadow:0 6px 18px -6px rgba(238,61,61,.5)}
+  .ball::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:100%;height:6px;background:#23252b}
+  .ball::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #23252b;z-index:2}
+  h1{font-family:'Jua',sans-serif;font-weight:400;font-size:34px;letter-spacing:-.5px;line-height:1.1}
+  h1 .accent{color:var(--red)}
+  .tagline{color:var(--muted);margin-top:8px;font-size:14.5px}
+  .src-note{margin-top:12px;display:inline-block;font-size:12px;color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 14px}
+
+  /* 버튼 */
+  .btn{font-family:'Gothic A1',sans-serif;font-weight:700;font-size:16px;cursor:pointer;
+    border:none;border-radius:14px;padding:15px 20px;transition:all .15s ease;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn.full{width:100%}
+  .btn-red{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-dk)}
+  .btn-red:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--red-dk)}
+  .btn-red:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-dk)}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-dk)}
+  .btn-blue:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--blue-dk)}
+  .btn-blue:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-dk)}
+  .btn-ghost{background:#fff;color:var(--muted);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--muted);color:var(--ink)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:0 4px 0 #ccc!important}
+
+  /* 홈 카드 */
+  .mode-section{margin-top:8px}
+  .mlabel{font-family:'Jua',sans-serif;font-size:15px;color:var(--muted);margin:24px 0 12px;
+    display:flex;align-items:center;gap:8px}
+  .mlabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);
+    border:1.5px solid #23252b}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 18px;
+    cursor:pointer;transition:all .16s ease;position:relative;overflow:hidden}
+  .qcard:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 14px 28px -16px rgba(238,61,61,.45)}
+  .qcard .ic{font-size:24px;margin-bottom:8px}
+  .qcard h3{font-family:'Jua',sans-serif;font-size:18px;font-weight:400;margin-bottom:4px}
+  .qcard p{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  .wrongcard{grid-column:1/-1;display:flex;align-items:center;gap:16px;cursor:pointer;
+    background:linear-gradient(100deg,#fff, #fff7f7);border:2px solid var(--line);border-radius:18px;
+    padding:18px 20px;transition:all .16s ease}
+  .wrongcard:hover{border-color:var(--red);transform:translateY(-2px)}
+  .wrongcard.disabled{opacity:.5;pointer-events:none}
+  .wrongcard .big{font-size:30px}
+  .wrongcard h3{font-family:'Jua',sans-serif;font-size:17px;font-weight:400}
+  .wrongcard p{font-size:12.5px;color:var(--muted)}
+  .wbadge{margin-left:auto;background:var(--red);color:#fff;font-weight:700;font-size:13px;
+    border-radius:99px;padding:4px 12px;white-space:nowrap}
+
+  .home-foot{margin-top:22px;display:flex;gap:10px}
+
+  /* 퀴즈 */
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+  .back{background:none;border:none;font-family:'Gothic A1',sans-serif;font-weight:700;
+    font-size:14px;color:var(--muted);cursor:pointer}
+  .back:hover{color:var(--ink)}
+  .pill{font-size:12px;font-weight:700;color:var(--blue);background:#eaf0fe;border-radius:99px;padding:4px 11px}
+  .pill.src{color:var(--red);background:#fdeaea}
+
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);
+    font-weight:700;margin-bottom:10px}
+  .bar{height:8px;background:#eef0f7;border-radius:99px;overflow:hidden;margin-bottom:26px;
+    border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--yellow),var(--red));transition:width .4s ease}
+
+  .qbox{background:var(--card);border:2px solid var(--line);border-radius:20px;
+    padding:26px 24px;margin-bottom:22px;box-shadow:0 10px 30px -22px rgba(0,0,0,.4)}
+  .qnum{font-family:'Jua',sans-serif;color:var(--red);font-size:15px;margin-bottom:10px}
+  .qtext{font-size:19px;line-height:1.6;font-weight:500}
+
+  .options{display:flex;flex-direction:column;gap:11px}
+  .opt{font-family:'Gothic A1',sans-serif;font-size:17px;font-weight:500;text-align:left;
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:15px 18px;cursor:pointer;
+    transition:all .14s ease;display:flex;align-items:center;gap:13px}
+  .opt:hover:not(.locked){border-color:var(--blue);background:#f7faff;transform:translateX(3px)}
+  .opt .key{width:26px;height:26px;border-radius:50%;background:#eef0f7;color:var(--muted);
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .opt.locked{cursor:default}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.correct .key{background:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+
+  .typed-wrap{display:flex;flex-direction:column;gap:12px}
+  .typed{font-family:'Gothic A1',sans-serif;font-size:20px;font-weight:700;text-align:center;
+    padding:16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);
+    outline:none;transition:border-color .15s}
+  .typed:focus{border-color:var(--blue)}
+  .typed.locked{background:#f7f8fb}
+  .hint{font-size:12.5px;color:var(--faint);text-align:center}
+
+  .feedback{margin-top:18px;min-height:24px;text-align:center;font-weight:700}
+  .feedback .ok{color:var(--good)}
+  .feedback .near{color:var(--near)}
+  .feedback .no{color:var(--bad)}
+  .ansbox{margin-top:14px;background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:16px;text-align:center;font-weight:500}
+  .ansbox .lab{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}
+  .ansbox .ans{font-family:'Jua',sans-serif;font-size:22px;color:var(--red)}
+
+  .footer-row{margin-top:22px}
+
+  /* 결과 */
+  .result-head{text-align:center;margin-bottom:8px}
+  .score-circle{width:140px;height:140px;border-radius:50%;margin:14px auto;
+    background:conic-gradient(var(--red) var(--deg,0deg), #eef0f7 0);
+    display:flex;align-items:center;justify-content:center;position:relative}
+  .score-circle::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--bg)}
+  .score-inner{position:relative;font-family:'Jua',sans-serif}
+  .score-inner .n{font-size:40px;color:var(--ink);line-height:1}
+  .score-inner .d{font-size:15px;color:var(--muted)}
+  .result-msg{text-align:center;color:var(--muted);font-size:15px;margin-bottom:10px}
+
+  .section-title{font-family:'Jua',sans-serif;font-size:15px;color:var(--muted);margin:26px 0 8px}
+  .rev{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 16px}
+  .rev-item{padding:13px 0;border-bottom:1px solid var(--line)}
+  .rev-item:last-child{border-bottom:none}
+  .rev-q{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:5px}
+  .rev-a{font-family:'Jua',sans-serif;font-size:17px;color:var(--good)}
+  .rev-a .src{font-family:'Gothic A1';font-size:11px;font-weight:700;color:var(--faint);margin-left:8px}
+
+  .hidden{display:none}
+  .pop{animation:pop .3s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+
+  @media(max-width:430px){
+    .card-grid{grid-template-columns:1fr}
+    h1{font-size:28px}
+    .qtext{font-size:17.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HOME ===== -->
+  <section id="home">
+    <header class="top">
+      <div class="ball"></div>
+      <h1>포켓몬 <span class="accent">퀴즈</span></h1>
+      <p class="tagline">설명을 읽고 포켓몬 이름을 맞혀 보세요!</p>
+      <div class="src-note" id="srcNote">한국판 · 애니 · 극장판 · 도감</div>
+    </header>
+
+    <div class="mode-section">
+      <div class="mlabel">객관식 — 보기에서 고르기</div>
+      <div class="card-grid">
+        <div class="qcard" onclick="startQuiz('mc','all')">
+          <div class="ic">📘</div>
+          <h3>전체 문제</h3>
+          <p>모든 출처에서 4지선다로 출제</p>
+        </div>
+        <div class="qcard" onclick="openCatPick('mc')">
+          <div class="ic">🎯</div>
+          <h3>분야 선택</h3>
+          <p>세대·출처별로 골라 풀기</p>
+        </div>
+      </div>
+
+      <div class="mlabel">주관식 — 직접 입력 (오타 허용)</div>
+      <div class="card-grid">
+        <div class="qcard" onclick="startQuiz('typed','all')">
+          <div class="ic">✏️</div>
+          <h3>전체 문제</h3>
+          <p>이름을 직접 입력, 비슷하면 정답!</p>
+        </div>
+        <div class="qcard" onclick="openCatPick('typed')">
+          <div class="ic">🔤</div>
+          <h3>분야 선택</h3>
+          <p>세대·출처별로 골라 풀기</p>
+        </div>
+      </div>
+
+      <div class="mlabel">복습</div>
+      <div class="card-grid">
+        <div class="wrongcard disabled" id="wrongCard" onclick="startWrongQuiz()">
+          <span class="big">🔁</span>
+          <div>
+            <h3>틀린 문제 다시 풀기</h3>
+            <p>틀렸던 문제만 모아서 출제합니다</p>
+          </div>
+          <span class="wbadge" id="wbadge">0개</span>
+        </div>
+      </div>
+
+      <div class="home-foot">
+        <button class="btn btn-ghost full" onclick="reviewWrong()">틀린 문제 목록</button>
+        <button class="btn btn-ghost full" onclick="clearWrong()">기록 초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORY PICK ===== -->
+  <section id="catpick" class="hidden">
+    <div class="topbar"><button class="back" onclick="goHome()">← 메뉴</button>
+      <span class="pill" id="catModePill"></span></div>
+    <header class="top" style="margin-bottom:18px">
+      <h1 style="font-size:26px">분야 선택</h1>
+      <p class="tagline">풀고 싶은 분야를 고르세요</p>
+    </header>
+    <div class="card-grid" id="catGrid"></div>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" class="hidden">
+    <div class="topbar">
+      <button class="back" onclick="goHome()">← 메뉴</button>
+      <span class="pill" id="modePill"></span>
+      <span class="pill src" id="srcPill"></span>
+    </div>
+    <div class="meta">
+      <span id="qCount"></span>
+      <span id="qScore"></span>
+    </div>
+    <div class="bar"><i id="qBar"></i></div>
+
+    <div class="qbox">
+      <div class="qnum" id="qNum"></div>
+      <div class="qtext" id="qText"></div>
+    </div>
+
+    <div class="options hidden" id="options"></div>
+
+    <div class="typed-wrap hidden" id="typedWrap">
+      <input type="text" class="typed" id="typedInput" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="포켓몬 이름 입력">
+      <div class="hint">오타가 조금 있어도 정답으로 인정돼요</div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="footer-row">
+      <button class="btn btn-blue full hidden" id="submitBtn" onclick="submitTyped()">제출하기</button>
+      <button class="btn btn-red full hidden" id="nextBtn" onclick="nextQuestion()">다음 문제 →</button>
+    </div>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="result" class="hidden">
+    <div class="topbar"><button class="back" onclick="goHome()">← 메뉴</button></div>
+    <div class="result-head">
+      <h1 style="font-size:26px">결과</h1>
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-inner">
+          <div class="n" id="scoreN">0</div>
+          <div class="d" id="scoreD">/ 0</div>
+        </div>
+      </div>
+      <p class="result-msg" id="resultMsg"></p>
+    </div>
+
+    <div id="resultWrongBlock">
+      <div class="section-title">📕 다시 볼 문제</div>
+      <div class="rev" id="resultRev"></div>
+    </div>
+
+    <div class="footer-row">
+      <button class="btn btn-red full hidden" id="retryWrongBtn" onclick="startWrongQuiz()">틀린 문제 다시 풀기</button>
+    </div>
+    <div class="footer-row">
+      <button class="btn btn-ghost full" onclick="goHome()">메뉴로 돌아가기</button>
+    </div>
+  </section>
+
+  <!-- ===== WRONG LIST ===== -->
+  <section id="wronglist" class="hidden">
+    <div class="topbar"><button class="back" onclick="goHome()">← 메뉴</button></div>
+    <header class="top" style="margin-bottom:16px">
+      <h1 style="font-size:26px">📒 틀린 문제 목록</h1>
+    </header>
+    <div class="rev" id="wrongListBody"></div>
+    <div class="footer-row">
+      <button class="btn btn-red full" id="wrongListQuizBtn" onclick="startWrongQuiz()">이 문제들 다시 풀기</button>
+    </div>
+  </section>
+
+</div>
+
+<script id="quiz-data" type="application/json">{"questions":[{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"귀가 아주 민감한 부위이므로 상냥하고 정중하게 만지지 않으면 그 매끈한 다리에 차이게 된다.\"","a":"이어롭","src":"도감","cat":"4세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 드래곤 타입의 이 포켓몬은?","a":"레지드래고","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"다른 세계에 산다고 전해진다. 온몸에서 격렬한 빛을 내뿜어 깜깜한 밤도 한낮처럼 비춘다.\"","a":"솔가레오","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸통에 있는 모양을 빛내서 먹이를 조종해 끌어들인다. 지느러미 끝은 굉장히 날카롭다.\"","a":"칼라마네로","src":"도감","cat":"6세대"},{"q":"\"키요공\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"누리공","src":"도감","cat":"7세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 전기 타입의 이 포켓몬은?","a":"레지에레키","src":"도감","cat":"8세대"},{"q":"신오지방에서 처음 발견된 \"스컹크포켓몬\"으로 분류되는 이 포켓몬은?","a":"스컹탱크","src":"도감","cat":"4세대"},{"q":"\"흔들풍손\"이(가) 진화한 모습의 포켓몬은?","a":"둥실라이드","src":"도감","cat":"4세대"},{"q":"\"폭타\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"둔타","src":"도감","cat":"3세대"},{"q":"팔데아지방의 전설의 포켓몬으로 알려진 악·불꽃 타입의 이 포켓몬은?","a":"위유이","src":"도감","cat":"9세대"},{"q":"\"갱도라\"이(가) 진화한 모습의 포켓몬은?","a":"보스로라","src":"도감","cat":"3세대"},{"q":"\"우르\"이(가) 진화한 모습의 포켓몬은?","a":"배우르","src":"도감","cat":"8세대"},{"q":"\"찌리비\"이(가) 진화한 모습의 포켓몬은?","a":"찌리비크","src":"도감","cat":"9세대"},{"q":"가라르지방에서 처음 발견된 \"유술포켓몬\"으로 분류되는 이 포켓몬은?","a":"케오퍼스","src":"도감","cat":"8세대"},{"q":"호연지방의 전설의 포켓몬으로 알려진 드래곤·비행 타입의 이 포켓몬은?","a":"레쿠쟈","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"눈알을 움직이지 않고 360도를 볼 수 있다. 급브레이크나 방향 전환이 특기다. 노린 먹이를 빠르게 몰아넣는다.\"","a":"왕자리","src":"도감","cat":"2세대"},{"q":"하나지방에서 처음 발견된 \"빙설포켓몬\"으로 분류되는 이 포켓몬은?","a":"바닐리치","src":"도감","cat":"5세대"},{"q":"\"판짱\"이(가) 진화한 모습의 포켓몬은?","a":"부란다","src":"도감","cat":"6세대"},{"q":"\"귀뚤뚜기\"이(가) 진화한 모습의 포켓몬은?","a":"귀뚤톡크","src":"도감","cat":"4세대"},{"q":"\"도나리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"콘팡","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"불꽃으로 뜨거워진 몸은 약간 따뜻하다. 미아의 손을 잡고 영계로 데리고 간다.\"","a":"불켜미","src":"도감","cat":"5세대"},{"q":"\"다투곰\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"링곰","src":"도감","cat":"2세대"},{"q":"\"올리르바\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"올리뇨","src":"도감","cat":"9세대"},{"q":"\"쪼마리\"이(가) 진화한 모습의 포켓몬은?","a":"어지리더","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"박치기가 특기인 고대 포켓몬이다. 뇌가 정말 작기 때문에 멍청해서 멸종했다는 설도 있다.\"","a":"램펄드","src":"도감","cat":"4세대"},{"q":"애니메이션 로켓단 삼인방 중 자홍색 긴 머리의 여성 멤버 이름은?","a":"로사","src":"애니","cat":"인물"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"20마리 정도가 무리 지어 생활한다. 정해진 역할을 해내면서 혹독한 자연에서 꿋꿋하게 살아남았다.\"","a":"내던숭이","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"자신의 거처를 만들기 위해 산 하나를 부숴버릴 정도로 강한 파워를 지녔다. 싸울 상대를 찾아 산을 떠돈다.\"","a":"마기라스","src":"도감","cat":"2세대"},{"q":"\"파라꼬\"이(가) 진화한 모습의 포켓몬은?","a":"파크로우","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"결벽증이 있어서 조금의 더러움도 용서하지 않는다. 꼬리를 걸레 삼아 꼼꼼히 더러운 것을 닦아 낸다.\"","a":"치라미","src":"도감","cat":"5세대"},{"q":"팔데아지방에서 처음 발견된 \"쥐포켓몬\"으로 분류되는 이 포켓몬은?","a":"빠모트","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸을 지키기 위해 꼭지가 발달했다. 상당히 단단해서 새포켓몬이 쪼아도 전혀 문제없다.\"","a":"달무리나","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"다른 포켓몬이 발견한 먹이를 훔치며 산다. 푹신푹신한 볼록살 덕분에 발소리가 나지 않는다.\"","a":"훔처우","src":"도감","cat":"8세대"},{"q":"칼로스지방에서 처음 발견된 \"가루뿜기포켓몬\"으로 분류되는 이 포켓몬은?","a":"분이벌레","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"자기 방식대로 자유로운 삶을 즐긴다. 마음 내키는 대로 먹이를 먹고 잠을 자기 때문에 하루의 리듬이 제각각이다.\"","a":"델케티","src":"도감","cat":"3세대"},{"q":"가라르지방 물타입 스타팅으로, 도마뱀 모습이며 진화하면 누겔레온·인텔리레온이 되는 이 포켓몬은?","a":"울머기","src":"도감","cat":"가라르"},{"q":"\"딥상어동\"이(가) 진화한 모습의 포켓몬은?","a":"한바이트","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"등에서 불꽃을 내뿜어 몸을 지킨다. 화났을 때의 불꽃은 기운차지만 지쳤을 때는 불완전연소한다.\"","a":"브케인","src":"도감","cat":"2세대"},{"q":"\"펄스멍\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"멍파치","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"튀어오르기만으로는 만족스럽게 싸울 수 없어서 약하다고 여겨지고 있지만 아무리 더러워진 물에서라도 살 수 있는 끈질긴 포켓몬이다.\"","a":"잉어킹","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몬스터볼을 닮은 무늬로 유인한 후 독 포자를 뿌려댄다. 왜 닮았는지는 불가사의다.\"","a":"깜놀버슬","src":"도감","cat":"5세대"},{"q":"\"야도뇽\"이(가) 진화한 모습의 포켓몬은?","a":"염뉴트","src":"도감","cat":"7세대"},{"q":"관동지방에서 처음 발견된 \"파리잡이포켓몬\"으로 분류되는 이 포켓몬은?","a":"우츠동","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강력한 자기장이 정밀 기계를 망가트리기 때문에 몬스터볼에 넣어 두지 않으면 주의를 받는 마을도 있다고 한다.\"","a":"레어코일","src":"도감","cat":"1세대"},{"q":"\"개굴반장\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"개구마르","src":"도감","cat":"6세대"},{"q":"\"산호르곤\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"코산호","src":"도감","cat":"2세대"},{"q":"\"도롱충이\"이(가) 진화한 모습의 포켓몬은?","a":"나메일","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"연못이나 호수의 수면에 떠서 산다. 잎사귀가 마르면 약해지지만 깨끗한 물을 찾아 가끔 육지로 이동한다.\"","a":"연꽃몬","src":"도감","cat":"3세대"},{"q":"\"엘리게이\"이(가) 진화한 모습의 포켓몬은?","a":"장크로다일","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"뛰어난 청각을 가졌다. 2km 떨어진 곳에서 구르는 돌멩이 소리도 들을 수 있다.\"","a":"다부니","src":"도감","cat":"5세대"},{"q":"극장판 2기 '루기아의 탄생'의 주역으로, 바다의 신으로 불리는 은빛 전설의 포켓몬은?","a":"루기아","src":"극장판","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"경계심이 매우 강해서 자고 있을 때도 귀를 움직여 주변의 소리를 듣고 있다. 어디에든 자리를 잡고 둥지를 만든다.\"","a":"꼬렛","src":"도감","cat":"1세대"},{"q":"\"점토도리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"오뚝군","src":"도감","cat":"3세대"},{"q":"신오지방의 전설의 포켓몬으로 알려진 불꽃·강철 타입의 이 포켓몬은?","a":"히드런","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"검의 가드 부분에 있는 푸른 눈동자가 ○○의 본체다. 낡은 천으로 사람의 생기를 빨아들인다.\"","a":"단칼빙","src":"도감","cat":"6세대"},{"q":"팔데아지방의 전설의 포켓몬으로 알려진 악·땅 타입의 이 포켓몬은?","a":"딩루","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리의 털이 단단해져서 철로 된 헬멧처럼 되었다. 매우 호전적인 성질을 가졌다.\"","a":"나이킹","src":"도감","cat":"8세대"},{"q":"호연지방에서 처음 발견된 \"속삭임포켓몬\"으로 분류되는 이 포켓몬은?","a":"소곤룡","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"얼음을 조종하는 전설의 새포켓몬이다. 날갯짓하면 공기가 차갑게 식기 때문에 ○○가 날면 눈이 온다고 전해진다.\"","a":"프리져","src":"도감","cat":"1세대"},{"q":"하나지방에서 처음 발견된 \"관록포켓몬\"으로 분류되는 이 포켓몬은?","a":"대검귀","src":"도감","cat":"5세대"},{"q":"알로라지방에서 처음 발견된 \"해삼포켓몬\"으로 분류되는 이 포켓몬은?","a":"해무기","src":"도감","cat":"7세대"},{"q":"\"플라베베\"이(가) 진화한 모습의 포켓몬은?","a":"플라엣테","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"손톱으로 땅속을 파고 다니면서 키우는 채소를 해치기 때문에 농업 종사자들이 싫어한다.\"","a":"두더류","src":"도감","cat":"5세대"},{"q":"전설의 새 3마리 중 얼음·비행 타입으로, 푸른 깃털을 가진 이 포켓몬은?","a":"프리져","src":"도감","cat":"1세대"},{"q":"\"대굴레오\"이(가) 진화한 모습의 포켓몬은?","a":"씨레오","src":"도감","cat":"3세대"},{"q":"\"폴리곤\"이(가) 진화한 모습의 포켓몬은?","a":"폴리곤2","src":"도감","cat":"2세대"},{"q":"신오지방에서 처음 발견된 \"긴꼬리포켓몬\"으로 분류되는 이 포켓몬은?","a":"겟핸보숭","src":"도감","cat":"4세대"},{"q":"\"꼬링크\"이(가) 진화한 모습의 포켓몬은?","a":"럭시오","src":"도감","cat":"4세대"},{"q":"\"골루그\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"골비람","src":"도감","cat":"5세대"},{"q":"칼로스지방에서 처음 발견된 \"왕검포켓몬\"으로 분류되는 이 포켓몬은?","a":"킬가르도","src":"도감","cat":"6세대"},{"q":"\"보만다\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"쉘곤","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"아침 햇살을 받은 고드름이 아직 녹고 싶지 않다고 소원하여 태어났다. 밤에는 눈 속에 들어가 잠든다.\"","a":"바닐프티","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"사이코 파워뿐만 아니라 괴력도 겸비하고 있다. 4개의 다리로 먹이를 붙잡고 발톱으로 움직이지 못하게 한다.\"","a":"메타그로스","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"수컷은 머리의 장식을 흔들어서 상대를 위협한다. 암컷의 비행 능력은 수컷을 뛰어넘는다.\"","a":"켄호로우","src":"도감","cat":"5세대"},{"q":"\"동챙이\"이(가) 진화한 모습의 포켓몬은?","a":"두까비","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강한 충격을 받으면 껍데기는 떨어져 나간다. 나노입자가 돌연변이하여 태어난 포켓몬이다.\"","a":"메테노","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"태양 에너지에서 영양을 만들어낸다. 기온이 높은 낮에는 활발하게 움직이고 태양이 지면 뚝 하니 움직이지 않게 된다.\"","a":"해루미","src":"도감","cat":"2세대"},{"q":"\"마그마\"이(가) 진화한 모습의 포켓몬은?","a":"마그마번","src":"도감","cat":"4세대"},{"q":"팔데아지방에서 처음 발견된 \"하바네로포켓몬\"으로 분류되는 이 포켓몬은?","a":"스코빌런","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"바다를 떠도는 해초의 영혼이 다시 태어났다. 해저의 쓰레기를 해초에 감아서 몸을 유지한다.\"","a":"타타륜","src":"도감","cat":"7세대"},{"q":"\"기어르\"이(가) 진화한 모습의 포켓몬은?","a":"기기어르","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"나뭇가지에 매달려 먹이를 기다린다. 나무가 흔들려 식사를 방해받으면 땅으로 떨어진 후 느닷없이 폭발한다.\"","a":"피콘","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"한때 알로라에서 폭발적으로 늘었지만 질퍽이가 오고 난 뒤로 개체 수가 크게 줄었다.\"","a":"더스트나","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"우주가 아직 생기지 않았을 무렵에 처음으로 태어난 포켓몬이라고 신화 속에서 묘사된다.\"","a":"아르세우스","src":"도감","cat":"4세대"},{"q":"바위·땅 타입의 거대한 뱀 모습 포켓몬으로, 돌처럼 단단한 몸을 가진 이 포켓몬은?","a":"롱스톤","src":"도감","cat":"1세대"},{"q":"신오지방에서 처음 발견된 \"전기다람쥐포켓몬\"으로 분류되는 이 포켓몬은?","a":"파치리스","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"막 태어나서는 겨우 설 수 있는 정도지만 넘어지면서 부모의 뒤를 쫓아다니는 동안 하반신이 튼튼하게 자라난다.\"","a":"포니타","src":"도감","cat":"1세대"},{"q":"\"메가자리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"왕자리","src":"도감","cat":"2세대"},{"q":"\"텅구리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"탕구리","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"조이는 힘이 매우 강력하다. 드럼통도 납작하게 짜부라트린다. 휘감기면 도망가는 것이 불가능하다.\"","a":"아보크","src":"도감","cat":"1세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 풀·페어리 타입의 이 포켓몬은?","a":"카푸브루루","src":"도감","cat":"7세대"},{"q":"\"사마자르\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"스라크","src":"도감","cat":"1세대"},{"q":"하나지방의 전설의 포켓몬으로 알려진 바위·격투 타입의 이 포켓몬은?","a":"테라키온","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"해변의 악몽이라고도 불린다. 모래를 조종하여 먹이를 가라앉힌 뒤 영혼을 흡수한다.\"","a":"모래성이당","src":"도감","cat":"7세대"},{"q":"알로라지방에서 처음 발견된 \"힐포켓몬\"으로 분류되는 이 포켓몬은?","a":"어흥염","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"무리를 만들지 않고 혼자 생활한다. 어떤 ○○라도 자신이 제일 훌륭하다고 생각하는 듯하다.\"","a":"팽태자","src":"도감","cat":"4세대"},{"q":"\"만타인\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"타만타","src":"도감","cat":"4세대"},{"q":"\"이어롤\"이(가) 진화한 모습의 포켓몬은?","a":"이어롭","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"인간이 과학의 힘으로 만들어냈다. 인공 지능을 지니고 있어서 새로운 동작이나 감정을 혼자서 익혀간다.\"","a":"폴리곤2","src":"도감","cat":"2세대"},{"q":"관동지방에서 처음 발견된 \"송충이포켓몬\"으로 분류되는 이 포켓몬은?","a":"뿔충이","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"등껍질은 어떠한 공격이라도 튕겨낸다. 늘었다 줄었다 하는 거대한 2개의 발톱은 철판을 찔러 뚫을 정도의 위력을 지녔다.\"","a":"아말도","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"날카로운 목소리로 울부짖으며 고대의 넓은 하늘을 날아다녔다고 여겨지는 거칠고 사나운 포켓몬이다.\"","a":"프테라","src":"도감","cat":"1세대"},{"q":"호연지방에서 처음 발견된 \"배반포켓몬\"으로 분류되는 이 포켓몬은?","a":"입치트","src":"도감","cat":"3세대"},{"q":"팔데아지방 풀타입 스타팅으로, 고양이 모습이며 진화하면 나로테·마스카나가 되는 이 포켓몬은?","a":"나오하","src":"도감","cat":"팔데아"},{"q":"\"고오스\"이(가) 진화한 모습의 포켓몬은?","a":"고우스트","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"상대를 방심하게 하고 큰 턱으로 덥석 문다. 귀여운 얼굴에 속아 넘어가면 위험하다. 강철의 턱은 뿔이 변형된 것이다.\"","a":"입치트","src":"도감","cat":"3세대"},{"q":"\"구구\"이(가) 진화한 모습의 포켓몬은?","a":"피죤","src":"도감","cat":"1세대"},{"q":"오박사가 트레이너에게 주는 1세대 풀타입 씨앗 포켓몬으로, 등에 씨앗을 짊어지고 있다. 전국도감 1번이자, 진화하면 이상해풀·이상해꽃이 되는 이 포켓몬은?","a":"이상해씨","src":"애니","cat":"1세대"},{"q":"하나지방에서 처음 발견된 \"육아포켓몬\"으로 분류되는 이 포켓몬은?","a":"모아머","src":"도감","cat":"5세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 노말 타입의 이 포켓몬은?","a":"타입:널","src":"도감","cat":"7세대"},{"q":"가라르지방 전설의 포켓몬으로, 검을 다루는 '검의 왕'이라 불리는 이 포켓몬은?","a":"자시안","src":"도감","cat":"가라르"},{"q":"\"바라철록\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"사철록","src":"도감","cat":"5세대"},{"q":"\"저리릴\"이(가) 진화한 모습의 포켓몬은?","a":"저리더프","src":"도감","cat":"5세대"},{"q":"\"벼리짱\"이(가) 진화한 모습의 포켓몬은?","a":"두드리짱","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"잎사귀를 휘둘러 상대를 위협하지만 잎사귀에서 달콤한 향기가 풍겨 나와 서로 온화한 분위기가 된다.\"","a":"치코리타","src":"도감","cat":"2세대"},{"q":"알로라지방에서 처음 발견된 \"강아지포켓몬\"으로 분류되는 이 포켓몬은?","a":"암멍이","src":"도감","cat":"7세대"},{"q":"\"차오꿀\"이(가) 진화한 모습의 포켓몬은?","a":"염무왕","src":"도감","cat":"5세대"},{"q":"\"베베놈\"이(가) 진화한 모습의 포켓몬은?","a":"아고용","src":"도감","cat":"7세대"},{"q":"\"플라제스\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"플라엣테","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"온종일 엎드려 누워 지내는 포켓몬이다. 손이 닿는 장소에 난 풀을 먹으며 풀이 없어지면 마지못해 장소를 옮긴다.\"","a":"게을킹","src":"도감","cat":"3세대"},{"q":"\"달무리나\"이(가) 진화한 모습의 포켓몬은?","a":"달코퀸","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"나는 것보다 헤엄치는 것이 특기로 수중에 잠수해서는 제일 좋아하는 물이끼를 기쁘게 먹는다.\"","a":"꼬지보리","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"명상으로 정신 에너지를 높이고 있다. 하루에 나무열매를 한 개만 먹는다. 별로 먹지 않는 것도 수행의 하나다.\"","a":"요가랑","src":"도감","cat":"3세대"},{"q":"\"냐스퍼\"이(가) 진화한 모습의 포켓몬은?","a":"냐오닉스","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"큰 나무의 줄기에 비벼서 단단한 얼굴을 닦는 습성이 있다. 뒤로부터의 공격에 약하다.\"","a":"방패톱스","src":"도감","cat":"4세대"},{"q":"\"해너츠\"이(가) 진화한 모습의 포켓몬은?","a":"해루미","src":"도감","cat":"2세대"},{"q":"\"맨돌핀\"이(가) 진화한 모습의 포켓몬은?","a":"돌핀맨","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"약해진 포켓몬을 도와주는 것은 이를 노리고 오는 포켓몬에게 자신도 공격받기 때문이라고 한다.\"","a":"맘복치","src":"도감","cat":"5세대"},{"q":"하나지방과 관련된 환상의 포켓몬으로 알려진 노말·에스퍼 타입의 이 포켓몬은?","a":"메로엣타","src":"도감","cat":"5세대"},{"q":"\"치고마\"이(가) 진화한 모습의 포켓몬은?","a":"우라오스","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"걷는 것보다 구르는 편이 단연 빠르다. 식사 시간에는 모두가 일제히 손뼉을 치며 기뻐하기 때문에 꽤 시끄럽다.\"","a":"대굴레오","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸에서 배어 나오는 체액은 코를 찌를 정도로 강렬한 냄새를 뿜는다. 한 방울로 수영장의 물이 탁해지고 냄새가 난다.\"","a":"질뻐기","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"우주에서 떨어졌다고 전해지는 새로운 종이다. 공중에 떠서 소리 없이 이동한다. 싸울 때는 강한 빛을 발산한다.\"","a":"솔록","src":"도감","cat":"3세대"},{"q":"시간을 지배하는 신오지방 전설의 강철·드래곤 타입 포켓몬은?","a":"디아루가","src":"극장판","cat":"4세대"},{"q":"\"마기라스\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"데기라스","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리의 뿔이 크게 뒤로 꺾여 있는 ○○가 그룹의 리더 격인 존재다. 동료 간에 경쟁하여 리더가 결정된다.\"","a":"헬가","src":"도감","cat":"2세대"},{"q":"\"하데리어\"이(가) 진화한 모습의 포켓몬은?","a":"바랜드","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"눈동자에서 수분을 방출한다. 울고 있는 것처럼 보이기 때문에 적을 방심시키는 효과도 있는 듯하다.\"","a":"꼬지지","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"새포켓몬의 조상이라고 전해진다. 날 수 없어서 가지에서 가지로 뛰어다니며 생활했다고 한다.\"","a":"아켄","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"무시무시한 모습을 누더기로 가리고 사람이나 다른 포켓몬에게 다가가는 외로움이 많은 포켓몬이다.\"","a":"따라큐","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"똑같은 얼룩무늬는 없다고 전해진다. 항상 어지러운 것처럼 비틀거리며 움직이는데 이에는 상대를 혼란시키는 효과가 있다.\"","a":"얼루기","src":"도감","cat":"3세대"},{"q":"\"단칼빙\"이(가) 진화한 모습의 포켓몬은?","a":"쌍검킬","src":"도감","cat":"6세대"},{"q":"성도지방에서 처음 발견된 \"날전갈포켓몬\"으로 분류되는 이 포켓몬은?","a":"글라이거","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"노란색 불꽃이 입에서 뿜어져 나오는 것은 건강하다는 증거이지만 지쳐 있을 때는 검은 연기가 섞이게 된다.\"","a":"마그비","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리의 뿔로 사람의 기분을 감지한다. 사람 앞에는 좀처럼 모습을 나타내지 않지만 긍정적인 기분을 캐치하면 다가온다.\"","a":"랄토스","src":"도감","cat":"3세대"},{"q":"\"그우린차\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"차데스","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"언제나 콧물을 달고 다닌다. 콧물을 훌쩍거려 기술을 사용한다. 콧물이 기술의 재료인 셈이다.\"","a":"코고미","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"계절이 바뀌었을 때뿐 아니라 기온이나 습도에 따라서도 몸의 색깔은 조금 변한다.\"","a":"사철록","src":"도감","cat":"5세대"},{"q":"\"갱도라\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"가보리","src":"도감","cat":"3세대"},{"q":"애니메이션 로켓단 삼인방 중 파란 머리의 남성 멤버로, 로사와 함께 다니는 인물은?","a":"로이","src":"애니","cat":"인물"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"○○의 불꽃에 둘러싸이면 영혼이 빨려가 불타버린다. 빈 껍데기인 몸만 남는다.\"","a":"샹델라","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"땅속 깊은 곳에서 태어나는 ○○는 흙을 먹어치우고 지상에 나오지 않으면 부모의 얼굴을 볼 수가 없다.\"","a":"애버라스","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"기운차게 돌아다니지만 자주 넘어진다. 벌떡 일어나서는 호수의 수면에 얼굴을 비추고 더러워지지 않았는지 살핀다.\"","a":"뽀뽀라","src":"도감","cat":"2세대"},{"q":"호연지방의 전설의 포켓몬으로 알려진 바위 타입의 이 포켓몬은?","a":"레지락","src":"도감","cat":"3세대"},{"q":"\"배루키\"이(가) 진화한 모습의 포켓몬은?","a":"시라소몬","src":"도감","cat":"1세대"},{"q":"\"야돈\"이(가) 진화한 모습의 포켓몬은?","a":"야도킹","src":"도감","cat":"2세대"},{"q":"\"분이벌레\"이(가) 진화한 모습의 포켓몬은?","a":"분떠도리","src":"도감","cat":"6세대"},{"q":"관동지방에서 처음 발견된 \"드릴포켓몬\"으로 분류되는 이 포켓몬은?","a":"니드퀸","src":"도감","cat":"1세대"},{"q":"신오지방에서 처음 발견된 \"내숭포켓몬\"으로 분류되는 이 포켓몬은?","a":"나옹마","src":"도감","cat":"4세대"},{"q":"관동지방에서 처음 발견된 \"진흙포켓몬\"으로 분류되는 이 포켓몬은?","a":"질뻐기","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"복원에 성공했지만 오늘날의 환경은 너무 더워서 오래 살지는 못할 것으로 여겨지고 있다.\"","a":"아마루스","src":"도감","cat":"6세대"},{"q":"무지개색 날개를 가진 불꽃·비행 타입 전설의 포켓몬으로, 성도지방 전설로 전해지는 이 포켓몬은?","a":"칠색조","src":"극장판","cat":"2세대"},{"q":"\"니드리나\"이(가) 진화한 모습의 포켓몬은?","a":"니드퀸","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"요가의 힘으로 제6의 감각이 발달하여 사이코 파워를 다룰 수 있게 되었다. 1개월간 아무것도 먹지 않고 명상한다.\"","a":"요가램","src":"도감","cat":"3세대"},{"q":"관동지방의 전설의 포켓몬으로 알려진 불꽃·비행 타입의 이 포켓몬은?","a":"파이어","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"바다의 수온이 낮기 때문인지 가라르지방에 사는 ○○는 약간 움직임이 둔한 듯하다.\"","a":"타만타","src":"도감","cat":"4세대"},{"q":"알로라지방에서 처음 발견된 \"독도마뱀포켓몬\"으로 분류되는 이 포켓몬은?","a":"야도뇽","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"달밤에 동료들과 밀어내기 놀이를 한다. 이리저리 밀리면 인내심이 강해진다. 강렬한 카운터를 쓰는 훈련이다.\"","a":"마자","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"적당한 돌을 찾아 구멍을 뚫어 살 곳을 만든다. 부서지면 대신할 돌을 찾을 때까지 불안해한다.\"","a":"돌살이","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"2자루의 검이 공격과 방어를 어지러울 정도로 빠르게 바꾸는 전법으로 먹이의 숨통을 끊는다.\"","a":"쌍검킬","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"공격당하면 몸에서 솜을 날린다. 상대가 솜을 ○○으로 착각하고 있는 동안 도망친다.\"","a":"소미안","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"엉덩이의 가시로 나무의 껍질을 벗기고 배어 나온 수액을 식량으로 삼는다. 흡반이 달린 다리는 유리에서도 미끄러지지 않는다.\"","a":"개무소","src":"도감","cat":"3세대"},{"q":"\"통통코\"이(가) 진화한 모습의 포켓몬은?","a":"두코","src":"도감","cat":"2세대"},{"q":"알로라지방에서 처음 발견된 \"성운포켓몬\"으로 분류되는 이 포켓몬은?","a":"코스모그","src":"도감","cat":"7세대"},{"q":"알로라지방에서 처음 발견된 \"주행포켓몬\"으로 분류되는 이 포켓몬은?","a":"꼬시레","src":"도감","cat":"7세대"},{"q":"팔데아지방에서 처음 발견된 \"독쥐포켓몬\"으로 분류되는 이 포켓몬은?","a":"땃쭈르","src":"도감","cat":"9세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 페어리·비행 타입의 이 포켓몬은?","a":"러브로스","src":"도감","cat":"8세대"},{"q":"극장판 '아르세우스 초극의 시공으로'의 주역으로, 모든 것을 창조했다는 전설의 포켓몬은?","a":"아르세우스","src":"극장판","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"쪼마리의 껍질을 빼앗아 완전히 무장했다. 가라르지방에서는 매우 인기가 높다.\"","a":"슈바르고","src":"도감","cat":"5세대"},{"q":"\"쥬레곤\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"쥬쥬","src":"도감","cat":"1세대"},{"q":"\"코스모움\"이(가) 진화한 모습의 포켓몬은?","a":"루나아라","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸을 회전시켜 소용돌이를 만든다. 어선도 집어삼킬 만한 격류로 먹이를 약하게 만들고 통째로 삼킨다.\"","a":"시드라","src":"도감","cat":"1세대"},{"q":"\"피콘\"이(가) 진화한 모습의 포켓몬은?","a":"쏘콘","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"폭풍이 오면 나무 위처럼 벼락이 떨어질 만한 높은 장소로 앞다투어 올라간다. 피뢰침 대용으로 삼는 마을도 있다.\"","a":"에레브","src":"도감","cat":"1세대"},{"q":"\"제브라이카\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"줄뮤마","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"인정한 트레이너에게는 극히 충실하다. 트레이너를 위험에서 지키기 위해 예지능력이 발달했다고 전해진다.\"","a":"에브이","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"낙엽이 발효되는 열로 알을 따뜻하게 한다. 잎사귀로 두르보의 포대기를 만든다.\"","a":"모아머","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"숨결을 얼려서 만든 송곳니는 강철보다도 단단하다. 먹이를 찾아 추운 바다를 헤엄쳐 다닌다.\"","a":"툰베어","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"하늘을 나는 속도는 그저 그렇다. 아무리 멀리 떨어져 있어도 주인과 자신의 둥지를 기억하고 있다.\"","a":"유토브","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"밭에서 자주 보이는 포켓몬이다. 몸에 난 털로 주위에서 일어나는 일을 감지한다.\"","a":"두루지벌레","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"살고 있는 장소의 기후나 풍토에 따라 날개의 모양이 다른 포켓몬이다. 화려한 색의 날개 가루를 뿌린다.\"","a":"비비용","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"거품으로 싸인 돌멩이를 던지는 기술을 쓴다. 30m 앞에 있는 빈 캔을 맞출 정도로 컨트롤이 좋다.\"","a":"개굴반장","src":"도감","cat":"6세대"},{"q":"\"두까비\"이(가) 진화한 모습의 포켓몬은?","a":"두빅굴","src":"도감","cat":"5세대"},{"q":"\"한카리아스\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"한바이트","src":"도감","cat":"4세대"},{"q":"\"달코퀸\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"달무리나","src":"도감","cat":"7세대"},{"q":"\"절각참\"이(가) 진화한 모습의 포켓몬은?","a":"대도각참","src":"도감","cat":"9세대"},{"q":"\"푸린\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"푸푸린","src":"도감","cat":"2세대"},{"q":"\"콩알뚜기\"이(가) 진화한 모습의 포켓몬은?","a":"엑스레그","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"물속에서 입을 열고 우연히 먹이가 뛰어들기를 그저 기다리고 있다. 움직이지 않기에 별로 배가 안 고프다.\"","a":"누오","src":"도감","cat":"2세대"},{"q":"\"가로막구리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"직구리","src":"도감","cat":"3세대"},{"q":"\"나인테일\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"식스테일","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"차가운 초겨울 바람을 막으려고 작은 가지나 낙엽을 재료로 도롱이를 만들어 몸을 감싼다.\"","a":"도롱충이","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"고대인이 노동력으로 활용하기 위해 ○○를 발명했다고 전해진다. 주인의 명령에 충실하다.\"","a":"골루그","src":"도감","cat":"5세대"},{"q":"\"다꼬리\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"꼬리선","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"기척을 지우고 접근한다. 상대가 눈치채기 전에 뒤쪽으로 살며시 다가가 꼼짝 못하게 한다.\"","a":"레파르다스","src":"도감","cat":"5세대"},{"q":"하나지방에서 처음 발견된 \"고생대포켓몬\"으로 분류되는 이 포켓몬은?","a":"게노세크트","src":"도감","cat":"5세대"},{"q":"\"이브이\"이(가) 진화한 모습의 포켓몬은?","a":"쥬피썬더","src":"도감","cat":"1세대"},{"q":"\"코뿌리\"이(가) 진화한 모습의 포켓몬은?","a":"거대코뿌리","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸짓으로 눈에 보이지 않는 것이 그곳에 있다고 믿게 만드는 팬터마임의 달인이다. 있다고 믿게 만든 것은 정말로 나타난다.\"","a":"마임맨","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"승리를 부르는 포켓몬이다. ○○와 함께하는 트레이너는 그 어떤 승부에서도 승리한다고 한다.\"","a":"비크티니","src":"도감","cat":"5세대"},{"q":"\"토중몬\"이(가) 진화한 모습의 포켓몬은?","a":"껍질몬","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리의 술로 상대를 때려 꼼짝 못 하게 한다. 프로복서조차 한 방에 KO되는 파괴력이다.\"","a":"손지브림","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"물속을 헤엄치는 것보다 진흙 속에서 이동하는 편이 훨씬 빠르게 이동할 수 있다. 하반신이 발달하여 두 다리로 걷는다.\"","a":"늪짱이","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸이 떨리며 콧김이 거칠어지면 화를 낼 조짐이지만 순식간에 격렬하게 화를 내기 때문에 도망갈 틈이 없다.\"","a":"망키","src":"도감","cat":"1세대"},{"q":"성도지방에서 처음 발견된 \"흉내포켓몬\"으로 분류되는 이 포켓몬은?","a":"꼬지모","src":"도감","cat":"2세대"},{"q":"\"꼬마돌\"이(가) 진화한 모습의 포켓몬은?","a":"데구리","src":"도감","cat":"1세대"},{"q":"칼로스지방에서 처음 발견된 \"도검포켓몬\"으로 분류되는 이 포켓몬은?","a":"쌍검킬","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"가만히 있질 못하는 포켓몬이다. 자려고 해도 몸의 피가 끓어올라서 숲 속을 뛰어다니지 않으면 가라앉지 않는다.\"","a":"발바로","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"먹고 자는 것을 반복하다 하루가 끝난다. 큰 배 위를 놀이터로 삼은 아이들이 있을 정도로 얌전한 포켓몬이다.\"","a":"잠만보","src":"도감","cat":"1세대"},{"q":"\"신뇽\"이(가) 진화한 모습의 포켓몬은?","a":"망나뇽","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"다른 세계에 사는 울트라비스트. 머리의 독침에서 나온 독액을 상대에게 끼얹고 깔깔 웃는다.\"","a":"베베놈","src":"도감","cat":"7세대"},{"q":"\"나무지기\"이(가) 진화한 모습의 포켓몬은?","a":"나무돌이","src":"도감","cat":"3세대"},{"q":"신오지방과 관련된 환상의 포켓몬으로 알려진 악 타입의 이 포켓몬은?","a":"다크라이","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"경계심이 강해서 반드시 한 마리는 망을 보고 있으나 뒤에서 오는 상대는 알아차리지 못한다.\"","a":"보르쥐","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"아래턱이 매우 발달한 포켓몬이다. 이빨이 무거워서 목을 기울이고 있다. 놀라게 하지 않으면 무턱대고 물지 않는다.\"","a":"그랑블루","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"땅속에 만든 굴에 산다. 딱딱한 나무열매를 어금니로 부수는 것을 통해 동료와 힘을 겨룬다.\"","a":"터검니","src":"도감","cat":"5세대"},{"q":"로켓단 삼인방과 늘 함께 다니며 사람의 말을 할 줄 아는 노말타입 고양이 포켓몬은?","a":"나옹","src":"애니","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"가운데에 있는 빨간 코어를 점멸시켜 밤하늘의 별과 교신하는 것 같다. 몸은 찢겨 나가더라도 스스로 재생한다.\"","a":"별가사리","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"시간을 넘어 미래에서 찾아온 포켓몬이다. ○○가 모습을 나타내는 한 밝은 미래가 기다린다고 여겨지고 있다.\"","a":"세레비","src":"도감","cat":"2세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 페어리 타입의 이 포켓몬은?","a":"자시안","src":"도감","cat":"8세대"},{"q":"하나지방의 전설의 포켓몬으로 알려진 강철·격투 타입의 이 포켓몬은?","a":"코바르온","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"산과 들을 뛰어다니며 하반신을 단련한다. 스피드와 파워를 겸비한 다리는 1초에 10번 킥을 날린다.\"","a":"영치코","src":"도감","cat":"3세대"},{"q":"극장판 '뮤와 파동의 용사'의 제목에 등장하는, 파동을 다루는 강철·격투 타입 포켓몬은?","a":"루카리오","src":"극장판","cat":"4세대"},{"q":"팔데아지방에서 처음 발견된 \"패러독스포켓몬\"으로 분류되는 이 포켓몬은?","a":"날개치는머리","src":"도감","cat":"9세대"},{"q":"하나지방에서 처음 발견된 \"응시포켓몬\"으로 분류되는 이 포켓몬은?","a":"고디탱","src":"도감","cat":"5세대"},{"q":"\"캐터피\"이(가) 진화한 모습의 포켓몬은?","a":"단데기","src":"도감","cat":"1세대"},{"q":"하나지방에서 처음 발견된 \"초원포켓몬\"으로 분류되는 이 포켓몬은?","a":"비리디온","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"먹이를 발견하면 리본 모양의 더듬이를 흔들어 방심하게 하고 틈이 만들어지면 덤벼든다.\"","a":"님피아","src":"도감","cat":"6세대"},{"q":"포켓몬스터 스칼렛의 전설로, 고대의 모습을 한 드래곤 포켓몬은?","a":"코라이돈","src":"도감","cat":"팔데아"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"드럼 테크닉이 가장 뛰어난 자가 보스가 된다. 천성이 온화해서 그룹의 조화를 중히 여긴다.\"","a":"고릴타","src":"도감","cat":"8세대"},{"q":"\"삐\"이(가) 진화한 모습의 포켓몬은?","a":"삐삐","src":"도감","cat":"1세대"},{"q":"항상 잠을 자며 거대한 몸으로 길을 막는 것으로 유명한 노말타입 포켓몬으로, 먹고자가 진화한 모습은?","a":"잠만보","src":"도감","cat":"1세대"},{"q":"신오지방의 전설의 포켓몬으로 알려진 고스트·드래곤 타입의 이 포켓몬은?","a":"기라티나","src":"도감","cat":"4세대"},{"q":"성도지방 불꽃타입 스타팅으로, 등에 불꽃을 일으키는 두더지 같은 이 포켓몬은?","a":"브케인","src":"애니","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"꽃의 향기는 기분을 평안하게 만든다. 싸울 때는 향기를 발산하여 상대의 전의를 떨어뜨린다.\"","a":"메가니움","src":"도감","cat":"2세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 에스퍼·페어리 타입의 이 포켓몬은?","a":"카푸나비나","src":"도감","cat":"7세대"},{"q":"지우의 파트너이자 시리즈의 마스코트로, 볼에 전기를 모으는 빨간 주머니가 있는 전기타입 쥐 포켓몬은?","a":"피카츄","alts":["피카추"],"src":"애니","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"모래 해변에 구멍을 뚫고 거기서 살고 있다. 먹이가 적은 모래 해변에서는 자리 확보를 위해 다투는 ○○들을 볼 수 있다.\"","a":"크랩","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"추운 계절에는 산기슭까지 내려오지만 봄이 되면 눈이 남아 있는 산 정상으로 돌아간다.\"","a":"눈쓰개","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"자신의 몸을 바늘로 상처 낼 때 강한 저주 에너지가 발생한다. 원래는 버려진 불쌍한 인형이다.\"","a":"다크펫","src":"도감","cat":"3세대"},{"q":"관동지방에서 처음 발견된 \"꽃포켓몬\"으로 분류되는 이 포켓몬은?","a":"모다피","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"등의 씨앗에는 나무를 건강하게 만드는 영양이 많이 채워져 있다고 전해진다. 숲의 나무를 소중히 키우고 있는 포켓몬이다.\"","a":"나무킹","src":"도감","cat":"3세대"},{"q":"피카츄가 천둥의돌로 진화한 모습의 전기타입 포켓몬은?","a":"라이츄","src":"도감","cat":"1세대"},{"q":"두두가 진화한, 세 개의 머리를 가진 노말·비행 타입 새 포켓몬은?","a":"두트리오","src":"도감","cat":"1세대"},{"q":"\"로젤리아\"이(가) 진화한 모습의 포켓몬은?","a":"로즈레이드","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"12개의 다리로 해저를 기어 다닌다. ○○가 기어 다닌 자리에는 코산호의 찌꺼기가 흩어져있다.\"","a":"더시마사리","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"코산호의 가지를 먹기 때문에 자연스럽게 떨어지는 가지를 모아 가공하는 장인들의 미움을 받고 있다.\"","a":"시마사리","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"먹이나 소중한 것을 부리에 끼우고 여러 장소에 숨기는 습성을 지녔다. 바람을 타고 미끄러지듯 하늘을 난다.\"","a":"갈모매","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"온종일 태양을 바라보며 움직이지 않는다. 미래를 내다보는 힘을 지녔다고 여겨져 성스러운 포켓몬으로 모시는 사람도 있다.\"","a":"네이티오","src":"도감","cat":"2세대"},{"q":"관동지방에서 처음 발견된 \"펀치포켓몬\"으로 분류되는 이 포켓몬은?","a":"홍수몬","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"기운이 넘치면 핵이 튀어나온다. 몸의 방향을 바꾸지 않고 전후좌우로 재빠르게 움직일 수 있다.\"","a":"암트르","src":"도감","cat":"5세대"},{"q":"\"두루지벌레\"이(가) 진화한 모습의 포켓몬은?","a":"레돔벌레","src":"도감","cat":"8세대"},{"q":"호연지방에서 처음 발견된 \"색변화포켓몬\"으로 분류되는 이 포켓몬은?","a":"켈리몬","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"평소에는 속삭이는 듯한 목소리다. 위험을 감지하면 큰 소리로 울기 시작한다. 귀의 덮개를 닫으면 울음을 멈춘다.\"","a":"소곤룡","src":"도감","cat":"3세대"},{"q":"팔데아지방의 전설의 포켓몬으로 알려진 격투·드래곤 타입의 이 포켓몬은?","a":"코라이돈","src":"도감","cat":"9세대"},{"q":"\"드니꽁\"이(가) 진화한 모습의 포켓몬은?","a":"드닐레이브","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강한 다릿심과 튼튼한 발톱으로 딱딱한 셀러의 껍질도 부수고 안에 있는 내용물을 쪼아 먹는다.\"","a":"수리둥보","src":"도감","cat":"5세대"},{"q":"신오지방에서 처음 발견된 \"펭귄포켓몬\"으로 분류되는 이 포켓몬은?","a":"팽태자","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"마시멜로 같은 촉감의 몸에서 은은하게 달콤한 냄새가 풍겨온다. 냄새는 적의 기분을 차분하게 만든다.\"","a":"푸푸린","src":"도감","cat":"2세대"},{"q":"나오하의 최종 진화형으로, 마술사를 모티브로 한 풀·악 타입 포켓몬은?","a":"마스카나","src":"도감","cat":"팔데아"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"한 번 물고 늘어지면 절대로 놓지 않는다. 이빨 끝이 낚싯바늘처럼 휘어져 있어서 한 번 들어가면 빠지지 않는다.\"","a":"엘리게이","src":"도감","cat":"2세대"},{"q":"\"에이스번\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"래비풋","src":"도감","cat":"8세대"},{"q":"\"파르토\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"파르빗","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"1200도의 마그마를 몸에 저장하고 있다. 물에 젖으면 마그마가 식어서 덩어리져 무거워지므로 움직임이 둔해진다.\"","a":"둔타","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리끝으로 금속 이온을 흡수한다. 열쇠를 너무 좋아한 나머지 흉내를 내서 열쇠를 닮은 모습이 되었다고 한다.\"","a":"클레피","src":"도감","cat":"6세대"},{"q":"\"샤크니아\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"샤프니아","src":"도감","cat":"3세대"},{"q":"관동지방과 관련된 환상의 포켓몬으로 알려진 에스퍼 타입의 이 포켓몬은?","a":"뮤","src":"도감","cat":"1세대"},{"q":"이브이가 천둥의돌로 진화한 전기타입 포켓몬은?","a":"쥬피썬더","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"숲 속에는 ○○이 먹이를 수집하는 큰 나무나 시냇가가 여기저기에 있다고 한다. 매일 먹이를 모으며 숲을 걷는다.\"","a":"링곰","src":"도감","cat":"2세대"},{"q":"이브이가 물의돌로 진화한 물타입 포켓몬은?","a":"샤미드","src":"도감","cat":"1세대"},{"q":"성도지방에서 처음 발견된 \"불씨포켓몬\"으로 분류되는 이 포켓몬은?","a":"마그비","src":"도감","cat":"2세대"},{"q":"호연지방에서 처음 발견된 \"수염물고기포켓몬\"으로 분류되는 이 포켓몬은?","a":"메깅","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"제트스키와 맞먹는 속도로 헤엄친다. 날개 가장자리는 날카롭게 유빙을 절단한다.\"","a":"엠페르트","src":"도감","cat":"4세대"},{"q":"\"아리아도스\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"페이검","src":"도감","cat":"2세대"},{"q":"신오지방과 관련된 환상의 포켓몬으로 알려진 노말 타입의 이 포켓몬은?","a":"아르세우스","src":"도감","cat":"4세대"},{"q":"\"레돔벌레\"이(가) 진화한 모습의 포켓몬은?","a":"이올브","src":"도감","cat":"8세대"},{"q":"\"마임꽁꽁\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"마임맨","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"자존심이 강해서 사람에게 먹이를 얻는 것을 싫어한다. 긴 솜털이 추위를 막는다.\"","a":"팽도리","src":"도감","cat":"4세대"},{"q":"\"에레키드\"이(가) 진화한 모습의 포켓몬은?","a":"에레브","src":"도감","cat":"1세대"},{"q":"성도지방의 전설의 포켓몬으로 알려진 전기 타입의 이 포켓몬은?","a":"라이코","src":"도감","cat":"2세대"},{"q":"팔데아지방 물타입 스타팅으로, 오리 모습이며 진화하면 아꾸왁·웨이니발이 되는 이 포켓몬은?","a":"꾸왁스","src":"도감","cat":"팔데아"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"둔갑술이 가능할 뿐만 아니라 수백 명의 사람에게 환상을 보여줄 수 있는 힘을 가졌다.\"","a":"조로아크","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"꽃을 길러 자신의 무기로 이용한다. 아름답게 핀 꽃일수록 강력한 파워를 간직하고 있다.\"","a":"플라엣테","src":"도감","cat":"6세대"},{"q":"신오지방에서 처음 발견된 \"분재포켓몬\"으로 분류되는 이 포켓몬은?","a":"꼬지지","src":"도감","cat":"4세대"},{"q":"가라르지방 풀타입 스타팅으로, 원숭이 모습이며 진화하면 채키몽·고릴타가 되는 이 포켓몬은?","a":"흥나숭","src":"도감","cat":"가라르"},{"q":"\"질뻐기\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"질퍽이","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"움직이면 튼튼한 몸으로 진화할 수 없어서 아무리 괴롭혀도 가만히 있는다. 그때 느낀 아픔을 계속 잊지 않는다.\"","a":"카스쿤","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸을 둥글게 말아 고속 회전하며 상대에게 돌진하는 공격이 특기다. 구르기 시작하면 어지간해서는 멈출 수 없다.\"","a":"코리갑","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸에 모은 영양을 진화할 때까지 간직하기 위해 거의 움직이려 하지 않는다. 아무것도 먹지 않고 아침 이슬만 마시고 있다.\"","a":"해너츠","src":"도감","cat":"2세대"},{"q":"\"눈꼬마\"이(가) 진화한 모습의 포켓몬은?","a":"눈여아","src":"도감","cat":"4세대"},{"q":"이브이가 불꽃의돌로 진화한 불꽃타입 포켓몬은?","a":"부스터","src":"도감","cat":"1세대"},{"q":"공간을 지배하는 신오지방 전설의 물·드래곤 타입 포켓몬으로, 디아루가와 대립하는 이 포켓몬은?","a":"펄기아","src":"극장판","cat":"4세대"},{"q":"\"질퍽이\"이(가) 진화한 모습의 포켓몬은?","a":"질뻐기","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸속에 모아둔 가연성 가스로 열을 낸다. 특히 배 쪽의 노란 부분이 뜨겁다.\"","a":"태우지네","src":"도감","cat":"8세대"},{"q":"신오지방에서 처음 발견된 \"벌집포켓몬\"으로 분류되는 이 포켓몬은?","a":"비퀸","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"푹신한 털로 덮인 큰 꼬리는 오래 살수록 깊은 색으로 변한다. 등껍질의 상처는 강자임을 증명한다.\"","a":"어니부기","src":"도감","cat":"1세대"},{"q":"\"악비르\"이(가) 진화한 모습의 포켓몬은?","a":"악비아르","src":"도감","cat":"5세대"},{"q":"관동지방에서 처음 발견된 \"뿔포켓몬\"으로 분류되는 이 포켓몬은?","a":"뿔카노","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"엄마 포켓몬이 가늘고 긴 몸으로 새끼를 감싸 안아 재운다. 빠른 움직임으로 상대를 몰아붙인다.\"","a":"다꼬리","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"등을 둥그렇게 말면 뾰족뾰족한 공 같다. 가시에 찔려 풀죽은 상대에게 덤벼들어 날카로운 발톱으로 박박 할퀴어 놓는다.\"","a":"고지","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"항상 몸의 표면이 액체로 미끈미끈하게 젖어 있어서 적에게 붙잡혀도 미끄덩 빠져나와 도망갈 수 있다.\"","a":"슈륙챙이","src":"도감","cat":"1세대"},{"q":"\"프레프티르\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"슈쁘","src":"도감","cat":"6세대"},{"q":"\"사철록\"이(가) 진화한 모습의 포켓몬은?","a":"바라철록","src":"도감","cat":"5세대"},{"q":"\"하느라기\"이(가) 진화한 모습의 포켓몬은?","a":"클레스퍼트라","src":"도감","cat":"9세대"},{"q":"\"마릴\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"루리리","src":"도감","cat":"3세대"},{"q":"하나지방에서 처음 발견된 \"위협포켓몬\"으로 분류되는 이 포켓몬은?","a":"악비아르","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"뛸 때마다 딸○○ 소리를 낸다. 높은 주파수의 울음소리로 상대의 귀를 들리지 않게 한다.\"","a":"랑딸랑","src":"도감","cat":"4세대"},{"q":"\"저리어\"이(가) 진화한 모습의 포켓몬은?","a":"저리릴","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"자신의 꼬리를 쫓아다니는 포켓몬이다. 야생에서는 숲의 나무 구멍에서 산다. 귀염성 있는 얼굴 때문에 애완동물로 인기가 높다.\"","a":"에나비","src":"도감","cat":"3세대"},{"q":"칼로스지방에서 처음 발견된 \"라이드포켓몬\"으로 분류되는 이 포켓몬은?","a":"메이클","src":"도감","cat":"6세대"},{"q":"호연지방의 전설의 포켓몬으로 알려진 드래곤·에스퍼 타입의 이 포켓몬은?","a":"라티오스","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"1km 전방에 떨어진 바늘 소리도 분간할 수 있는 우수한 귀를 가지고 있다. 조용한 산속에 살고 있다.\"","a":"픽시","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"가시를 날려서 몸을 지킨다. 원하는 방향으로 날리기 위해서는 많은 훈련이 필요하다.\"","a":"철시드","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"날개와 꼬리를 펼치고 빨갛게 빛날 때 살아 있는 생명을 빨아들이는 전설의 포켓몬.\"","a":"이벨타르","src":"도감","cat":"6세대"},{"q":"\"로젤리아\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"꼬몽울","src":"도감","cat":"4세대"},{"q":"관동지방에서 처음 발견된 \"껍질포켓몬\"으로 분류되는 이 포켓몬은?","a":"투구","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"화산에서 살며 먹은 유황이 등껍질에 있는 폭약의 원료가 된다. 위험하게도 배설물 역시 폭발물이다.\"","a":"폭거북스","src":"도감","cat":"7세대"},{"q":"코일이 진화한, 자석 세 개가 합쳐진 모습의 전기·강철 타입 포켓몬은?","a":"레어코일","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸에서 난 잎사귀는 숲 속에서 적으로부터 몸을 숨길 때 편리하다. 밀림에 사는 나무 타기의 명수다.\"","a":"나무돌이","src":"도감","cat":"3세대"},{"q":"팔데아지방 불꽃타입 스타팅으로, 악어 모습이며 진화하면 악뜨거·라우드본이 되는 이 포켓몬은?","a":"뜨아거","src":"도감","cat":"팔데아"},{"q":"팔데아지방의 전설의 포켓몬으로 알려진 악·풀 타입의 이 포켓몬은?","a":"총지엔","src":"도감","cat":"9세대"},{"q":"\"유니란\"이(가) 진화한 모습의 포켓몬은?","a":"듀란","src":"도감","cat":"5세대"},{"q":"전설의 새 3마리 중 불꽃·비행 타입으로, 붉은 날개를 가진 이 포켓몬은?","a":"파이어","src":"도감","cat":"1세대"},{"q":"호연지방의 전설의 포켓몬으로 알려진 드래곤·에스퍼 타입의 이 포켓몬은?","a":"라티아스","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"행운을 가져다주는 포켓몬이라고 전해진다. 순수한 마음을 지닌 자를 발견하면 모습을 드러내고 행복을 나누어준다.\"","a":"토게틱","src":"도감","cat":"2세대"},{"q":"하나지방의 전설의 포켓몬으로 알려진 드래곤·전기 타입의 이 포켓몬은?","a":"제크로무","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"털의 마찰로 정전기가 모인다. 전력이 많이 모일수록 꼬리 끝에 붙은 전구가 밝게 빛난다.\"","a":"메리프","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"윤이 나는 깃털의 손질을 게을리하지 않는다. ○○ 두 마리가 모이면 반드시 서로의 깃털을 깨끗이 손질한다.\"","a":"스왈로","src":"도감","cat":"3세대"},{"q":"\"찌르꼬\"이(가) 진화한 모습의 포켓몬은?","a":"찌르버드","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"알을 지키기 위해서 수컷과 암컷은 교대로 서식지 주변을 헤엄쳐 다니며 순찰한다. 알이 부화할 때까지 한 달 이상 계속된다.\"","a":"왕콘치","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"플라스마단에게 개조당한 고대의 벌레포켓몬이다. 등에 있는 대포의 파워가 올라갔다.\"","a":"게노세크트","src":"도감","cat":"5세대"},{"q":"\"보송송\"이(가) 진화한 모습의 포켓몬은?","a":"전룡","src":"도감","cat":"2세대"},{"q":"\"가재장군\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"가재군","src":"도감","cat":"3세대"},{"q":"호연지방에서 처음 발견된 \"신참포켓몬\"으로 분류되는 이 포켓몬은?","a":"토중몬","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"두 번 다시 만나지 못하는 어미의 모습을 보름달에서 발견하고 울음소리를 낸다. 뒤집어쓰고 있는 뼈의 얼룩은 눈물 자국이다.\"","a":"탕구리","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"이빨에 맹독을 지녔다. 먹을 수 있는 먹이를 발견하면 앞뒤를 가리지 않고 덤벼든다.\"","a":"마디네","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"평소에는 4개의 다리로 행동하지만 화나면 뒷다리로 서서 앞발의 발톱을 내보인다. 세비퍼와는 선조 대대로 라이벌이다.\"","a":"쟝고","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"단단한 파잎으로 공격을 받아넘기고 날카로운 줄기로 반격한다. 파는 무기인 동시에 식재료다.\"","a":"창파나이트","src":"도감","cat":"8세대"},{"q":"신오지방에서 처음 발견된 \"중량포켓몬\"으로 분류되는 이 포켓몬은?","a":"하마돈","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"본 적이 있는 것으로 변신한다. 단 눈앞에 없는 것으로 변신할 때는 기억에 따르기 때문에 실패하기도 한다.\"","a":"메타몽","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"탈출 불가능한 구멍을 사막에 만들어 먹이가 오는 것을 한결같이 기다리고 있다. 물이 없어도 1주일 동안 문제없다.\"","a":"톱치","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"굴을 파면서 먹은 모래를 목에 있는 주머니에 저장하는데 8kg이나 되는 모래가 들어간다.\"","a":"모래뱀","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강인한 하반신을 지녀 30층짜리 빌딩도 가볍게 뛰어넘을 수 있다. 불꽃의 펀치로 상대를 새까맣게 태운다.\"","a":"번치코","src":"도감","cat":"3세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 에스퍼·풀 타입의 이 포켓몬은?","a":"버드렉스","src":"도감","cat":"8세대"},{"q":"팔데아지방의 전설의 포켓몬으로 알려진 풀 타입의 이 포켓몬은?","a":"오거폰","src":"도감","cat":"9세대"},{"q":"나오하가 진화한 풀타입 포켓몬으로, 마스카나로 진화하기 전 중간 단계인 이 포켓몬은?","a":"나로테","src":"도감","cat":"팔데아"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"상대와 마주치면 꼬리의 비늘로 소리를 내어 위협한다. 이에 겁먹지 않은 강자만을 상대로 싸운다.\"","a":"짜랑고우거","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"투시는 전기 에너지를 매우 많이 소모하기 때문에 오랜 시간 수면을 취해서 에너지를 비축한다.\"","a":"렌트라","src":"도감","cat":"4세대"},{"q":"극장판 1기 '뮤츠의 역습'에 등장하며, 모든 포켓몬의 조상이라 불리는 분홍색 환상의 포켓몬은?","a":"뮤","src":"극장판","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"평소에는 느긋하게 움직이지만 먹이를 물 때에는 눈에 보이지 않는 엄청난 스피드를 낸다.\"","a":"장크로다일","src":"도감","cat":"2세대"},{"q":"\"발바로\"이(가) 진화한 모습의 포켓몬은?","a":"게을킹","src":"도감","cat":"3세대"},{"q":"\"더스트나\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"깨봉이","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"위험한데도 지상으로 올라가고 싶어한다. 아직 아장아장 걷기 때문에 적에게 노출되면 황급히 물속으로 들어간다.\"","a":"발챙이","src":"도감","cat":"1세대"},{"q":"알로라지방에서 처음 발견된 \"순회포켓몬\"으로 분류되는 이 포켓몬은?","a":"영구스","src":"도감","cat":"7세대"},{"q":"성도지방과 관련된 환상의 포켓몬으로 알려진 에스퍼·풀 타입의 이 포켓몬은?","a":"세레비","src":"도감","cat":"2세대"},{"q":"\"고릴타\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"채키몽","src":"도감","cat":"8세대"},{"q":"꼬리에 불꽃이 타오르는 도마뱀 모습의 1세대 불꽃타입 스타팅으로, 진화하면 리자드를 거쳐 리자몽이 되는 이 포켓몬은?","a":"파이리","src":"애니","cat":"1세대"},{"q":"가라르지방 전설의 포켓몬으로, 방패의 힘을 지닌 '방패의 왕'이라 불리는 이 포켓몬은?","a":"자마젠타","src":"도감","cat":"가라르"},{"q":"\"음번\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"음뱃","src":"도감","cat":"6세대"},{"q":"\"기기어르\"이(가) 진화한 모습의 포켓몬은?","a":"기기기어르","src":"도감","cat":"5세대"},{"q":"가라르지방에서 처음 발견된 \"사과살이포켓몬\"으로 분류되는 이 포켓몬은?","a":"과사삭벌레","src":"도감","cat":"8세대"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 고스트 타입의 이 포켓몬은?","a":"레이스포스","src":"도감","cat":"8세대"},{"q":"호연지방의 전설의 포켓몬으로 알려진 물 타입의 이 포켓몬은?","a":"가이오가","src":"도감","cat":"3세대"},{"q":"호연지방에서 처음 발견된 \"드래곤포켓몬\"으로 분류되는 이 포켓몬은?","a":"보만다","src":"도감","cat":"3세대"},{"q":"성도지방에서 처음 발견된 \"망보기포켓몬\"으로 분류되는 이 포켓몬은?","a":"꼬리선","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"시마사리의 바늘도 뚫지 못할 정도로 두꺼운 피부를 가졌다. 튼튼한 이빨로 어적어적 바늘을 갉아서 먹는다.\"","a":"치갈기","src":"도감","cat":"7세대"},{"q":"\"에레키블\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"에레브","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리의 삽을 마음에 들어한다. 되찾으러 온 아이와 싸우다가 열을 올리면서 치고 받고 싸운다.\"","a":"모래꿍","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"눈 위에 있는 콧구멍을 통해 몸에 모아둔 바닷물을 뿜어내서 사람을 놀라게 하는 것을 좋아하는 포켓몬이다.\"","a":"고래왕자","src":"도감","cat":"3세대"},{"q":"하나지방에서 처음 발견된 \"불돼지포켓몬\"으로 분류되는 이 포켓몬은?","a":"차오꿀","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"빙하기에 꿋꿋하게 살아남은 매우 강인한 포켓몬. 특히 더운 지방에서는 뛰어난 인기를 자랑한다.\"","a":"바닐리치","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"상대가 눈을 깜빡이는 동안에 앞다리에 붙어 있는 각검으로 상대를 베고 원래대로 되돌린다.\"","a":"대검귀","src":"도감","cat":"5세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 에스퍼 타입의 이 포켓몬은?","a":"코스모그","src":"도감","cat":"7세대"},{"q":"신오지방과 관련된 환상의 포켓몬으로 알려진 물 타입의 이 포켓몬은?","a":"마나피","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"별이 많이 보이는 공기가 깨끗한 장소에는 ○○이 많이 산다고 한다. 별빛을 에너지로 삼기 때문이다.\"","a":"레디안","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸을 감싸고 있는 것은 뼈와 같은 것이다. 매우 단단해서 적의 공격을 튕겨낸다. 동굴에서 몸을 숨기고 진화를 기다리고 있다.\"","a":"쉘곤","src":"도감","cat":"3세대"},{"q":"가라르지방 불꽃타입 스타팅으로, 토끼 모습이며 진화하면 래비풋·에이스번이 되는 이 포켓몬은?","a":"염버니","src":"도감","cat":"가라르"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"난폭하다는 이유로 쫓겨났지만 깨어진 세계라고 전해지는 장소에서 조용히 원래 세계를 보고 있었다.\"","a":"기라티나","src":"도감","cat":"4세대"},{"q":"극장판 1기의 핵심으로, 뮤의 유전자로 만들어진 강력한 에스퍼타입 전설의 포켓몬은?","a":"뮤츠","src":"극장판","cat":"1세대"},{"q":"신오지방에서 처음 발견된 \"찌르레기포켓몬\"으로 분류되는 이 포켓몬은?","a":"찌르꼬","src":"도감","cat":"4세대"},{"q":"\"파밀리쥐\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"두리쥐","src":"도감","cat":"9세대"},{"q":"\"고디보미\"이(가) 진화한 모습의 포켓몬은?","a":"고디모아젤","src":"도감","cat":"5세대"},{"q":"성도지방 풀타입 스타팅으로, 목에 큰 잎사귀가 달린 이 포켓몬은?","a":"치코리타","src":"애니","cat":"2세대"},{"q":"\"토중몬\"이(가) 진화한 모습의 포켓몬은?","a":"아이스크","src":"도감","cat":"3세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 에스퍼·강철 타입의 이 포켓몬은?","a":"솔가레오","src":"도감","cat":"7세대"},{"q":"\"부스터\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"이브이","src":"도감","cat":"1세대"},{"q":"신오지방에서 처음 발견된 \"갯민숭달팽이포켓몬\"으로 분류되는 이 포켓몬은?","a":"트리토돈","src":"도감","cat":"4세대"},{"q":"하나지방에서 처음 발견된 \"염상포켓몬\"으로 분류되는 이 포켓몬은?","a":"불비달마","src":"도감","cat":"5세대"},{"q":"무인편에서 지우와 함께 여행한 첫 번째 히로인으로, 물 포켓몬을 다루는 체육관 자매의 막내인 인물의 한국판 이름은?","a":"최이슬","alts":["이슬"],"src":"애니","cat":"인물"},{"q":"포켓몬스터 바이올렛의 전설로, 미래의 기계 같은 모습을 한 드래곤 포켓몬은?","a":"미라이돈","src":"도감","cat":"팔데아"},{"q":"가라르지방의 전설의 포켓몬으로 알려진 격투·악 타입의 이 포켓몬은?","a":"우라오스","src":"도감","cat":"8세대"},{"q":"\"지그제구리\"이(가) 진화한 모습의 포켓몬은?","a":"직구리","src":"도감","cat":"3세대"},{"q":"신오지방의 전설의 포켓몬으로 알려진 에스퍼 타입의 이 포켓몬은?","a":"크레세리아","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"사는 환경에 따라 돌연변이하는 불안정한 유전자를 지닌 포켓몬이다. 돌의 방사선이 진화를 일으킨다.\"","a":"이브이","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"노래할 때는 한 번도 숨을 쉬지 않는다. 어지간히 잠들지 않는 상대와 맞설 때는 숨을 쉴 수 없기에 ○○도 필사적이다.\"","a":"푸린","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강철보다 견고한 가시를 갖고 있다. 촉수 가시를 찔러서 바위 벽을 기어 다니며 이동한다.\"","a":"너트령","src":"도감","cat":"5세대"},{"q":"\"쏘겨모\"이(가) 진화한 모습의 포켓몬은?","a":"오롱털","src":"도감","cat":"8세대"},{"q":"관동지방에서 처음 발견된 \"독가스포켓몬\"으로 분류되는 이 포켓몬은?","a":"또도가스","src":"도감","cat":"1세대"},{"q":"\"나오하\"이(가) 진화한 모습의 포켓몬은?","a":"나로테","src":"도감","cat":"9세대"},{"q":"칼로스지방에서 처음 발견된 \"무서운얼굴포켓몬\"으로 분류되는 이 포켓몬은?","a":"부란다","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"돌이나 물에 포함된 철 성분을 먹는다. 철광석이 묻힌 산에 둥지를 만들지만 철을 캐러 오는 인간과 다투게 된다.\"","a":"갱도라","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"전기 주머니에 전기가 넘칠 정도로 차면 꼬리를 땅에 닿게 하여 방전한다. 사는 곳 근처의 땅에는 탄 흔적이 있다.\"","a":"라이츄","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강한 사이코 파워를 가지고 있다. 3가지 색으로 빛나는 손가락으로 상대를 조종해 기억을 바꿔 버린다.\"","a":"벰크","src":"도감","cat":"5세대"},{"q":"\"키키링\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"키링키","src":"도감","cat":"2세대"},{"q":"\"뿔충이\"이(가) 진화한 모습의 포켓몬은?","a":"딱충이","src":"도감","cat":"1세대"},{"q":"\"터벅고래\"이(가) 진화한 모습의 포켓몬은?","a":"우락고래","src":"도감","cat":"9세대"},{"q":"\"루리리\"이(가) 진화한 모습의 포켓몬은?","a":"마릴","src":"도감","cat":"2세대"},{"q":"호연지방에서 처음 발견된 \"감정포켓몬\"으로 분류되는 이 포켓몬은?","a":"킬리아","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"머리에 달린 뿔로 상대의 기분을 감지한다. 수컷은 집사처럼 주인의 곁에서 시중을 든다.\"","a":"에써르","src":"도감","cat":"8세대"},{"q":"\"비버통\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"비버니","src":"도감","cat":"4세대"},{"q":"여러 모습으로 진화할 수 있는 노말타입 포켓몬으로, 물의돌·천둥의돌·불꽃의돌 등으로 진화하는 이 포켓몬은?","a":"이브이","src":"도감","cat":"1세대"},{"q":"꾸왁스의 최종 진화형으로, 댄서를 모티브로 한 물타입 포켓몬은?","a":"웨이니발","src":"도감","cat":"팔데아"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"수중의 먹이를 쫓아가는 사이에 부낭이 발달했다. 고무보트처럼 사람을 태운다.\"","a":"플로젤","src":"도감","cat":"4세대"},{"q":"\"스라크\"이(가) 진화한 모습의 포켓몬은?","a":"사마자르","src":"도감","cat":"8세대"},{"q":"신오지방에서 처음 발견된 \"전갈포켓몬\"으로 분류되는 이 포켓몬은?","a":"스콜피","src":"도감","cat":"4세대"},{"q":"\"흉내내\"이(가) 진화한 모습의 포켓몬은?","a":"마임맨","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸 안에는 혈액 대신 필요한 영양과 산소를 운반하기 위해 작열하는 마그마가 순환되고 있다.\"","a":"마그마그","src":"도감","cat":"2세대"},{"q":"신오지방의 전설의 포켓몬으로 알려진 노말 타입의 이 포켓몬은?","a":"레지기가스","src":"도감","cat":"4세대"},{"q":"관동지방에서 처음 발견된 \"요정포켓몬\"으로 분류되는 이 포켓몬은?","a":"삐삐","src":"도감","cat":"1세대"},{"q":"성도지방의 전설의 포켓몬으로 알려진 에스퍼·비행 타입의 이 포켓몬은?","a":"루기아","src":"도감","cat":"2세대"},{"q":"식스테일이 불꽃의돌로 진화한, 아홉 개의 꼬리를 가진 여우 모습의 불꽃타입 포켓몬은?","a":"나인테일","src":"도감","cat":"1세대"},{"q":"관동지방에서 처음 발견된 \"신종포켓몬\"으로 분류되는 이 포켓몬은?","a":"뮤","src":"도감","cat":"1세대"},{"q":"관동지방에서 처음 발견된 \"화염포켓몬\"으로 분류되는 이 포켓몬은?","a":"파이어","src":"도감","cat":"1세대"},{"q":"\"발챙이\"이(가) 진화한 모습의 포켓몬은?","a":"슈륙챙이","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"6개의 다리로 어른을 껴안고도 너끈히 날 수 있다. 꼬리의 날개로 균형을 잡는다.\"","a":"메가자리","src":"도감","cat":"4세대"},{"q":"\"꽁어름\"이(가) 진화한 모습의 포켓몬은?","a":"크레베이스","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"4개의 이빨로 물어 혈액을 마신다. 달이 뜨지 않은 캄캄한 밤에는 활발하게 날아다니며 사람이나 포켓몬을 습격한다.\"","a":"골뱃","src":"도감","cat":"1세대"},{"q":"알로라지방의 전설의 포켓몬으로 알려진 물·페어리 타입의 이 포켓몬은?","a":"카푸느지느","src":"도감","cat":"7세대"},{"q":"\"배쓰나이\"이(가) 진화한 모습의 포켓몬은?","a":"대쓰여너","src":"도감","cat":"8세대"},{"q":"\"단데기\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"캐터피","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"사이코 파워의 파동을 흑진주로 강화해 자유자재로 상대를 조종하는 포켓몬이다. 힘을 사용할 때 콧김이 거칠어진다.\"","a":"피그킹","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"날개 손질을 게을리하지 않는다. 몸가짐을 정돈하는 이유뿐만 아니라 칼날깃의 날을 유지하기 위해서다.\"","a":"빼미스로우","src":"도감","cat":"7세대"},{"q":"\"냄새꼬\"이(가) 진화한 모습의 포켓몬은?","a":"아르코","src":"도감","cat":"2세대"},{"q":"단단한 등껍질을 가진 거북이 모습의 1세대 물타입 스타팅으로, 진화하면 어니부기·거북왕이 되는 이 포켓몬은?","a":"꼬부기","src":"애니","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"○○가 연주하는 선율에는 주위 포켓몬을 기쁘게 하거나 슬프게 할 정도의 힘이 있다.\"","a":"메로엣타","src":"도감","cat":"5세대"},{"q":"\"가디\"이(가) 진화한 모습의 포켓몬은?","a":"윈디","src":"도감","cat":"1세대"},{"q":"\"마자\"이(가) 진화한 모습의 포켓몬은?","a":"마자용","src":"도감","cat":"2세대"},{"q":"\"깨비드릴조\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"깨비참","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"털이 많이 자라면 움직이지 못한다. ○○의 털로 짠 천은 놀라울 정도로 튼튼하다.\"","a":"우르","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"계절의 변화와 함께 거처를 바꾸기에 ○○이 봄을 나른다고 말하는 사람도 있다.\"","a":"바라철록","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"심하게 눈보라 치는 밤에 사람이 사는 마을에 내려온다고 한다. 노크해도 문을 열어줘선 안 된다.\"","a":"눈여아","src":"도감","cat":"4세대"},{"q":"가라르지방에서 처음 발견된 \"욕심쟁이포켓몬\"으로 분류되는 이 포켓몬은?","a":"요씽리스","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"애교 있는 몸동작과 울음소리로 귀엽다고 많은 인기를 누리는 포켓몬. 그러나 좀처럼 눈에 띄지 않는다.\"","a":"삐삐","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"번개의 스피드가 깃들어 있는 포켓몬이다. 그 울음소리는 번개가 내리쳤을 때처럼 공기를 떨리게 하며 대지를 흔든다.\"","a":"라이코","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"빙빙 몸을 말고 쉬고 있는 것은 어떤 방향에서 적이 습격해 와도 빠르게 머리를 틀어 위협할 수 있기 때문이다.\"","a":"아보","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"엉덩이에서 뿜어지는 역한 분비액의 냄새는 범위 2km까지 멀리 퍼져 주변의 포켓몬이 자리를 뜨게 한다.\"","a":"스컹뿡","src":"도감","cat":"4세대"},{"q":"가라르지방에서 처음 발견된 \"토끼포켓몬\"으로 분류되는 이 포켓몬은?","a":"래비풋","src":"도감","cat":"8세대"},{"q":"성도지방 물타입 스타팅으로, 머리에 소용돌이 무늬가 있는 악어 모습의 이 포켓몬은?","a":"리아코","src":"애니","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"물이 깨끗한 장소를 좋아한다. 머리에 모아둔 물이 줄어들면 꼬리에서 빨아올려 보급한다.\"","a":"앗차키","src":"도감","cat":"5세대"},{"q":"하나지방의 전설의 포켓몬으로 알려진 비행 타입의 이 포켓몬은?","a":"토네로스","src":"도감","cat":"5세대"},{"q":"신오지방의 전설의 포켓몬으로 알려진 에스퍼 타입의 이 포켓몬은?","a":"엠라이트","src":"도감","cat":"4세대"},{"q":"악몽을 부른다고 알려진 어둠의 환상 포켓몬으로, 극장판 '디아루가 VS 펄기아 VS 다크라이'에 등장하는 이 포켓몬은?","a":"다크라이","src":"극장판","cat":"4세대"},{"q":"전설의 새 3마리 중 전기·비행 타입으로, 번개를 다루는 이 포켓몬은?","a":"썬더","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"꼬리의 불꽃은 기분을 표현한다. 즐거울 때는 흔들흔들 불꽃이 흔들리고 화가 났을 때는 활활 맹렬히 불타오른다.\"","a":"파이리","src":"도감","cat":"1세대"},{"q":"\"데기라스\"이(가) 진화한 모습의 포켓몬은?","a":"마기라스","src":"도감","cat":"2세대"},{"q":"알로라지방에서 처음 발견된 \"권투포켓몬\"으로 분류되는 이 포켓몬은?","a":"오기지게","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"뿔을 잡을 때 느껴지는 작은 차이로 트레이너의 마음을 읽어낼 수 있기에 하나가 되어 달릴 수 있는 것이다.\"","a":"고고트","src":"도감","cat":"6세대"},{"q":"\"카르본\"이(가) 진화한 모습의 포켓몬은?","a":"파라블레이즈","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"피부가 단단해서 씨름꾼에게 밟혀도 아무렇지 않다. 전기를 흘려보낼 때 웃는 얼굴이 된다.\"","a":"메더","src":"도감","cat":"5세대"},{"q":"신오지방과 관련된 환상의 포켓몬으로 알려진 풀 타입의 이 포켓몬은?","a":"쉐이미","src":"도감","cat":"4세대"},{"q":"신오지방에서 처음 발견된 \"네온포켓몬\"으로 분류되는 이 포켓몬은?","a":"네오라이트","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"굴속 깊은 곳에 알을 낳는다. 앤티골에게 공격받으면 커다란 턱으로 물어서 반격한다.\"","a":"아이앤트","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸보다 커다란 잎사귀를 순식간에 먹어치울 정도의 식욕을 지녔다. 더듬이로 강렬한 냄새를 피운다.\"","a":"캐터피","src":"도감","cat":"1세대"},{"q":"\"토쇠골\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"으랏차","src":"도감","cat":"5세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"다양한 장소에서 손바닥 치기 연습에 힘쓴다. 강렬한 손바닥 치기 공격을 맞으면 전봇대도 한 방에 두 동강 난다.\"","a":"하리뭉","src":"도감","cat":"3세대"},{"q":"\"아차모\"이(가) 진화한 모습의 포켓몬은?","a":"영치코","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"몸을 덮은 가루가 체온을 조절하고 있어 어떤 기후나 풍토의 지역에서도 살 수 있다.\"","a":"분이벌레","src":"도감","cat":"6세대"},{"q":"\"꼬몽울\"이(가) 진화한 모습의 포켓몬은?","a":"로젤리아","src":"도감","cat":"3세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"꼬렛과 레트라를 좋아하지만 주행성이라 마주치지 못한다. 강한 인내력이 자랑인 포켓몬이다.\"","a":"형사구스","src":"도감","cat":"7세대"},{"q":"팔데아지방에서 처음 발견된 \"메뚜기포켓몬\"으로 분류되는 이 포켓몬은?","a":"콩알뚜기","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"리더라고 불리는 1마리와 멤버라고 불리는 5마리로 이루어져 있다. 리더의 명령은 절대적이다.\"","a":"대여르","src":"도감","cat":"8세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"강풍을 맞으면 가스로 된 몸은 금세 날려져서 작아진다. 바람을 피해 ○○가 처마 밑에 모인다.\"","a":"고오스","src":"도감","cat":"1세대"},{"q":"포켓몬스터 애니메이션의 주인공으로, 태초마을 출신이며 피카츄를 파트너로 삼는 소년의 한국판 이름은?","a":"지우","alts":["한지우"],"src":"애니","cat":"인물"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"동료와 놀고 있을 때 서로의 전기가 합선되어 불꽃이 일어나는 일이 있다. 불꽃에 깜짝 놀라면 울기 시작한다.\"","a":"피츄","src":"도감","cat":"2세대"},{"q":"\"독침붕\"(으)로 진화하기 전, 진화 전 단계의 포켓몬은?","a":"딱충이","src":"도감","cat":"1세대"},{"q":"관동지방에서 처음 발견된 \"새포켓몬\"으로 분류되는 이 포켓몬은?","a":"피죤투","src":"도감","cat":"1세대"},{"q":"\"리자드\"이(가) 진화한 모습의 포켓몬은?","a":"리자몽","src":"도감","cat":"1세대"},{"q":"성도지방에서 처음 발견된 \"태양포켓몬\"으로 분류되는 이 포켓몬은?","a":"해루미","src":"도감","cat":"2세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"바싹바싹 마른 피부는 매우 단단해서 몸을 둥글게 말면 어떤 공격도 튕겨낸다. 밤에는 사막의 모래에 들어가 잠잔다.\"","a":"모래두지","src":"도감","cat":"1세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"떨어져 있는 것은 뭐든지 줍는다. 동전을 갖고 있을 때도 있어 니로우나 나옹이 노리고 있다.\"","a":"꼬시레","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"낮에는 잠이 덜 깨어 떠 있지만 저녁 무렵에는 큰 무리를 지어 날아간다. 목적지는 아무도 모른다.\"","a":"둥실라이드","src":"도감","cat":"4세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"천장이나 벽을 이용하여 공중 내리찍기를 날린다. 꼬리의 불꽃도 무기의 하나이다.\"","a":"파이숭이","src":"도감","cat":"4세대"},{"q":"알로라지방과 관련된 환상의 포켓몬으로 알려진 강철 타입의 이 포켓몬은?","a":"멜탄","src":"도감","cat":"7세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"마주친 먹이는 놓치지 않는다. 자동차 몸체를 물어뜯을 만큼 강력한 턱을 가지고 있다.\"","a":"악비아르","src":"도감","cat":"5세대"},{"q":"\"탄차곤\"이(가) 진화한 모습의 포켓몬은?","a":"석탄산","src":"도감","cat":"8세대"},{"q":"칼로스지방에서 처음 발견된 \"솜사탕포켓몬\"으로 분류되는 이 포켓몬은?","a":"나룸퍼프","src":"도감","cat":"6세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"솟아나는 물의 부드러움이 깃들어 있는 포켓몬이다. 흐르는 듯한 몸놀림으로 대지를 달려 탁해진 물을 맑게 하는 힘을 지녔다.\"","a":"스이쿤","src":"도감","cat":"2세대"},{"q":"호연지방에서 처음 발견된 \"장수포켓몬\"으로 분류되는 이 포켓몬은?","a":"시라칸","src":"도감","cat":"3세대"},{"q":"\"뜨아거\"이(가) 진화한 모습의 포켓몬은?","a":"악뜨거","src":"도감","cat":"9세대"},{"q":"다음은 어떤 포켓몬의 도감 설명일까요? \"마라카스 같은 소리를 낸다. 리듬이 경쾌해서 새포켓몬은 깜짝 놀라 허둥지둥 날아가버린다.\"","a":"마라카치","src":"도감","cat":"5세대"}],"names":["가디","가디안","가로막구리","가보리","가비루사","가이오가","가재군","가재장군","갈가부기","갈모매","갑주무사","강챙이","강철톤","개구마르","개굴닌자","개굴반장","개무소","갱도라","갸라도스","거대코뿌리","거북손데스","거북손손","거북왕","게노세크트","게을로","게을킹","겟핸보숭","견고라스","고고트","고동치는달","고디모아젤","고디보미","고디탱","고라파덕","고래왕","고래왕자","고릴타","고오스","고우스트","고지","곤율거니","곤율랭","골덕","골루그","골뱃","골비람","공푸리","과미드라","과미르","과사삭벌레","괴력몬","구구","구르데","굽이치는물결","귀뚤뚜기","귀뚤톡크","그라에나","그란돈","그랑블루","그우린차","그푸리","근육몬","글라이거","글라이온","글레이시아","기가이어스","기기기어르","기기어르","기라티나","기로치","기어르","깜까미","깜놀버슬","깜눈크","깜지곰","깝질무","깨물부기","깨봉이","깨비드릴조","깨비물거미","깨비참","껍질몬","꼬렛","꼬리선","꼬링크","꼬마돌","꼬모카","꼬몽울","꼬부기","꼬시레","꼬이밍고","꼬지모","꼬지보리","꼬지지","꼬치조","꼴깍몬","꽁어름","꾸꾸리","꾸왁스","꿀꺽몬","꿈트렁","꿰뚫는화염","끼리동","나로테","나루림","나룸퍼프","나메일","나목령","나몰빼미","나무돌이","나무지기","나무킹","나시","나오하","나옹","나옹마","나이킹","나인테일","날개치는머리","날뛰는우레","날쌩마","내던숭이","내루미","내룸벨트","냄새꼬","냐스퍼","냐오닉스","냐오불","냐오히트","너트령","네오라이트","네오비트","네이티","네이티오","네크로즈마","노고고치","노고치","노공룡","노라키","노보청","누겔레온","누니머기","누리공","누리레느","누오","눈꼬마","눈설왕","눈쓰개","눈여아","늑골라","늪짱이","니드런♀","니드런♂","니드리나","니드리노","니드퀸","니드킹","니로우","님피아","다꼬리","다부니","다크라이","다크펫","다태우지네","다탱구","다투곰","닥트리오","단굴","단단지","단데기","단지래플","단칼빙","달막화","달무리나","달코퀸","달콤아","대검귀","대굴레오","대도각참","대로트","대쓰여너","대여르","대왕끼리동","대짱이","대코파스","대포무노","더스트나","더시마사리","던지미","덩쿠리","덩쿠림보","데구리","데기라스","데덴네","데스니칸","데스마스","데스판","데인차","델빌","델케티","도나리","도롱마담","도롱충이","도치마론","도치보구","도토링","독개굴","독침붕","독케일","독파리","돈크로우","돌살이","돌핀맨","돌헨진","동미러","동챙이","동탁군","두개도스","두까비","두더류","두두","두드리짱","두랄루돈","두루지벌레","두르보","두르쿤","두리쥐","두빅굴","두코","두트리오","두파팡","둔타","둥실라이드","듀란","드니꽁","드니차","드닐레이브","드라꼰","드래런치","드래캄","드래펄트","드래피온","드레디어","들눈해","디그다","디아루가","디안시","디헤드","딜리버드","딥상어동","딩루","따라큐","딱구리","딱정곤","딱충이","땃쭈르","땅을기는날개","때때무노","떨구새","또가스","또도가스","또르박쥐","뚜꾸리","뚜벅쵸","뜨아거","라란티스","라우드본","라이츄","라이코","라티아스","라티오스","라프라스","라플레시아","란쿨루스","랄토스","랑딸랑","래비풋","랜드로스","랜턴","램펄드","램프라","러브로스","럭시오","럭키","레돔벌레","레디바","레디안","레시라무","레어코일","레오꼬","레이스포스","레지기가스","레지드래고","레지락","레지스틸","레지아이스","레지에레키","레쿠쟈","레트라","레파르다스","렌트라","로젤리아","로즈레이드","로토무","로토스","로파파","롱스톤","루가루암","루기아","루나아라","루나톤","루리리","루브도","루주라","루차불","루카리오","리그레","리아코","리오르","리자드","리자몽","리피아","릴리요","릴링","링곰","마그마","마그마그","마그마번","마그비","마그카르고","마그케인","마기라스","마기아나","마나피","마디네","마라카치","마릴","마릴리","마빌크","마샤도","마셰이드","마스카나","마이농","마임꽁꽁","마임맨","마자","마자용","마크탕","마폭시","마피티프","마휘핑","만마드","만타인","맘모꾸리","맘박쥐","맘복치","맛보돈","망나뇽","망망이","망키","매시붕","맨돌핀","머드나기","먹고자","멍파치","메가니움","메가자리","메깅","메꾸리","메더","메로엣타","메롱꿍","메리프","메이클","메타그로스","메타몽","메탕","메탕구","메테노","멜리시","멜메탈","멜탄","모노두","모다피","모단단게","모래꿍","모래두지","모래뱀","모래성이당","모래털가죽","모르페코","모부기","모스노우","모아머","모으령","모크나이퍼","모토마","목도리키텔","몬냥이","몰드류","몸지브림","몽나","몽얌나","묘두기","무쇠가시","무쇠감투","무쇠독나방","무쇠머리","무쇠무인","무쇠바퀴","무쇠보따리","무쇠손","무쇠암석","무쇠잎새","무스틈니","무우마","무우마직","무장조","무한다이노","물거미","물짱이","뮤","뮤츠","미꾸리","미끄네일","미끄래곤","미끄메라","미뇽","미니브","미라몽","미라이돈","밀로틱","밀탱크","바닐리치","바닐프티","바다그다","바닥트리오","바라철록","바랜드","바리톱스","바오키","바오프","바우첼","발바로","발챙이","밤선인","방패톱스","배루키","배바닐라","배쓰나이","배우르","백솜모카","버드렉스","버랜지나","버섯꼬","버섯모","버터플","버프론","번치코","벌차이","베라카스","베베놈","베베솔트","베이리프","벰크","벼리짱","별가사리","보르그","보르쥐","보만다","보송송","보스로라","복숭악동","볼비트","볼케니온","볼트로스","부란다","부르롱","부르르룸","부스터","부우부","분떠도리","분이벌레","분홍장이","불꽃숭이","불비달마","불카모스","불켜미","불화살빈","붐볼","뷰티플라이","브리가론","브리두라스","브리무음","브이젤","브케인","블래키","블레이범","블로스터","블루","블리자포스","비구술","비나방","비리디온","비버니","비버통","비브라바","비비용","비조도","비조푸","비퀸","비크티니","빈나두","빈티나","빙큐보","빠르모트","빠모","빠모트","빼미스로우","뽀록나","뽀뽀라","뿔충이","뿔카노","쁘사이저","삐","삐딱구리","삐삐","사나운버섯","사다이사","사랑동이","사마자르","사철록","산호르곤","삼삼드래","샤로다","샤미드","샤비","샤크니아","샤프니아","샹델라","석탄산","선인왕","성원숭","세꿀버리","세레비","세비퍼","셀러","소곤룡","소미안","손지브림","솔가레오","솔록","솜솜코","수댕이","수레기","수리둥보","수풀부기","쉐이미","쉘곤","슈륙챙이","슈바르고","슈쁘","스라크","스완나","스왈로","스이쿤","스컹뿡","스컹탱크","스코빌런","스콜피","스태솔트","스트린더","슬리퍼","슬리프","시드라","시라소몬","시라칸","시마사리","시비꼬","식스테일","신뇽","신비록","실버디","실쿤","심보러","싸리용","쌍검자비","쌍검킬","쌔비냥","썬더","썬더라이","썬더볼트","쏘겨모","쏘드라","쏘콘","씨레오","씨카이저","아고용","아공이","아그놈","아꾸왁","아노딥스","아라리","아르세우스","아르코","아리아도스","아마루르가","아마루스","아말도","아머까오","아보","아보크","아이스크","아이앤트","아차모","아케오스","아켄","아쿠스타","악뜨거","악비르","악비아르","악식킹","안농","알통몬","암나이트","암멍이","암스타","암트르","암팰리스","앗차키","앗차프","애버라스","애프룡","액스라이즈","액슨도","앤테이","앤티골","앱솔","야나키","야나프","야느와르몽","야도뇽","야도란","야도킹","야돈","야부엉","약어리","어니부기","어둠대신","어래곤","어리짱","어써러셔","어지리더","어치르돈","어흥염","얼루기","얼음귀신","에나비","에레브","에레키드","에레키블","에리본","에몽가","에브이","에블리","에써르","에이스번","에이팜","엑스레그","엘레이드","엘리게이","엘풍","엠라이트","엠페르트","연꽃몬","염뉴트","염무왕","염버니","영구스","영치코","오거폰","오기지게","오뚝군","오라티프","오롱털","오케이징","올리뇨","올리르바","완철포","왕구리","왕눈해","왕자리","왕콘치","왕큰부리","요가랑","요가램","요씽리스","요테리","우라오스","우락고래","우렁찬꼬리","우르","우츠동","우츠보트","우파","울머기","워글","웨이니발","위대한엄니","위유이","윈디","유니란","유크시","유토브","육파리","윤겔라","으랏차","윽우지","음뱃","음번","이벨타르","이브이","이븐곰","이상해꽃","이상해씨","이상해풀","이야후","이어롤","이어롭","이올브","인텔리레온","일레도리자드","일레즌","입치트","잉어킹","잎새코","자루도","자마슈","자마젠타","자말라","자망칼","자시안","자포코일","잠만보","장침바루","장크로다일","쟝고","저리더프","저리릴","저리어","저승갓숭","전룡","전수목","전지충이","전툴라","절각참","절벼게","점토도리","제라오라","제르네아스","제브라이카","제크로무","조로아","조로아크","조타구","종이신도","주리비얀","주뱃","줄뮤마","쥬레곤","쥬쥬","쥬피썬더","지가르데","지그제구리","지라치","직구리","진주몽","질뻐기","질퍽이","짜랑고우","짜랑고우거","짜랑꼬","짜랑랑","쪼마리","쫀도기","찌로꼬치","찌르꼬","찌르버드","찌르성게","찌르호크","찌리리공","찌리배리","찌리비","찌리비크","차곡차곡","차데스","차오꿀","창파나이트","채키몽","철시드","철화구야","체리꼬","체리버","초라기","초롱순","초염몽","총어","총지엔","춤추새","치갈기","치고마","치라미","치라치노","치렁","치릴리","치코리타","칠색조","침바루","카디나르마","카르본","카스쿤","카포에라","카푸꼬꼬꼭","카푸나비나","카푸느지느","카푸브루루","칼라마네로","캐스퐁","캐이시","캐터피","캡싸이","캥카","케르디오","케오퍼스","켄타로스","켄호로우","켈리몬","코고미","코라이돈","코리갑","코바르온","코뿌리","코산호","코스모그","코스모움","코일","코코리","코코파스","코터스","콕코구리","콘치","콘팡","콜로솔트","콩둘기","콩알뚜기","큐레무","큐아링","크라파","크랩","크레베이스","크레세리아","크로뱃","크리만","클레스퍼트라","클레피","키링키","키요공","키키링","킬가르도","킬라플로르","킬리아","킹드라","킹크랩","타격귀","타랜툴라","타만타","타부자고","타입:널","타타륜","탄동","탄차곤","탐리스","탕구리","태깅구르","태우지네","탱그릴","탱탱겔","터검니","터벅고래","턱지충이","텅구리","텅비드","테라키온","테라파고스","테르나","테오키스","테일로","토게데마루","토게키스","토게틱","토게피","토네로스","토대부기","토쇠골","토오","토중몬","톱치","통통코","투구","투구뿌논","투구푸스","툰베어","트래피더","트로피우스","트리미앙","트리토돈","티고라스","파라꼬","파라블레이즈","파라섹트","파라스","파르빗","파르셀","파르토","파밀리쥐","파비코","파비코리","파오리","파오젠","파이리","파이숭이","파이어","파이어로","파쪼옥","파치래곤","파치르돈","파치리스","파크로우","판짱","패리퍼","팬텀","팽도리","팽태자","퍼퓨돈","펄기아","펄스멍","펌킨인","페라페","페로코체","페르시온","페이검","펜드라","포곰곰","포니타","포챠나","포트데스","포푸니","포푸니라","포푸니크","폭거북스","폭슬라이","폭음룡","폭타","폴리곤","폴리곤2","폴리곤Z","푸린","푸크린","푸푸린","푸호꼬","프레프티르","프로토가","프리져","프리지오","프테라","플라베베","플라엣테","플라이곤","플라제스","플러시","플로젤","피그점프","피그킹","피오네","피죤","피죤투","피츄","피카츄","피콘","픽시","핑복","하느라기","하데리어","하랑우탄","하리뭉","하마돈","한바이트","한카리아스","할비롱","핫삼","해골몽","해너츠","해루미","해무기","해피너스","헌테일","헤라크로스","헬가","형광어","형사구스","호바귀","홍수몬","화강돌","화살꼬빈","화염레오","활화르바","후딘","후파","훔처우","휠구","흉내내","흔들풍손","흥나숭","히드런","히포포타스"]}</script>
+<script>
+/* ===================== 데이터 ===================== */
+const PAYLOAD = JSON.parse(document.getElementById('quiz-data').textContent);
+const QUESTIONS = PAYLOAD.questions;
+const NAME_POOL = PAYLOAD.names;   // 전체 한글 포켓몬 이름 (오답 보기용)
+
+const QUIZ_LEN = 10;
+const OPTION_COUNT = 4;
+
+// 카테고리 목록 (데이터에서 자동 추출, 표시 순서 지정)
+const CAT_ORDER = ['1세대','2세대','3세대','4세대','5세대','6세대','7세대','8세대','9세대','가라르','팔데아','인물'];
+const CAT_LABEL = {
+  '1세대':'1세대 (관동)','2세대':'2세대 (성도)','3세대':'3세대 (호연)',
+  '4세대':'4세대 (신오)','5세대':'5세대 (하나)','6세대':'6세대 (칼로스)',
+  '7세대':'7세대 (알로라)','8세대':'8세대 (가라르)','9세대':'9세대 (팔데아)',
+  '가라르':'가라르 스타팅','팔데아':'팔데아 스타팅','인물':'등장인물'
+};
+const CAT_ICON = {'1세대':'🔴','2세대':'🟡','3세대':'🟢','4세대':'🔵','5세대':'⚫',
+  '6세대':'🟣','7세대':'🟠','8세대':'⚔️','9세대':'🌟','가라르':'🛡️','팔데아':'✨','인물':'🧑'};
+
+/* 틀린 문제 저장 (세션 메모리) */
+if(typeof window.__pokeWrong==='undefined') window.__pokeWrong=[];
+let wrongStore = window.__pokeWrong;  // 문제 인덱스 배열
+function saveWrong(){ window.__pokeWrong=wrongStore; updateWrongBadge(); }
+function addWrong(qi){ if(!wrongStore.includes(qi)){wrongStore.push(qi);saveWrong();} }
+function clearWrong(){
+  if(wrongStore.length && !confirm('틀린 문제 기록을 모두 지울까요?')) return;
+  wrongStore=[]; saveWrong(); renderHome();
+}
+
+/* ===================== 유틸 ===================== */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){['home','catpick','quiz','result','wronglist'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ===== 한글 자모 분해 (오타 허용 채점용) ===== */
+const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function decompose(str){
+  let out=[];
+  for(const ch of str){
+    const code=ch.charCodeAt(0)-0xAC00;
+    if(code>=0 && code<=11171){
+      const cho=(code/588)|0, jung=((code%588)/28)|0, jong=code%28;
+      out.push(CHO[cho], JUNG[jung]);
+      if(jong) out.push(JONG[jong]);
+    }else{
+      out.push(ch);  // 한글 외 문자는 그대로
+    }
+  }
+  return out;
+}
+// 정규화: 공백 제거, 소문자
+function norm(str){ return str.replace(/\s+/g,'').toLowerCase().trim(); }
+
+// 편집거리 (Levenshtein) - 배열 입력
+function editDistance(a,b){
+  const m=a.length,n=b.length;
+  if(m===0)return n; if(n===0)return m;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    let cur=[i];
+    for(let j=1;j<=n;j++){
+      const cost=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+
+/* 주관식 채점: 정답 + 대체표기와 비교, 자모 편집거리로 유사도 판정 */
+function gradeTyped(input, q){
+  const cands=[q.a, ...(q.alts||[])];
+  const inN=norm(input);
+  if(!inN) return 'wrong';
+  let best=999, bestLen=1;
+  for(const c of cands){
+    const cN=norm(c);
+    if(inN===cN) return 'correct';            // 완전 일치
+    const ja=decompose(inN), jb=decompose(cN);
+    const d=editDistance(ja,jb);
+    if(d<best){best=d; bestLen=jb.length;}
+  }
+  // 자모 기준 허용 오차: 길이에 비례 (짧은 단어는 1, 길면 최대 3)
+  const tol = Math.max(1, Math.min(3, Math.round(bestLen*0.25)));
+  if(best<=tol) return 'near';                // 오타 허용 범위 = 정답 인정
+  return 'wrong';
+}
+
+/* ===================== 문제 풀 ===================== */
+function poolFor(scope){
+  // scope: 'all' 또는 카테고리명
+  const idxs = QUESTIONS.map((_,i)=>i);
+  if(scope==='all') return idxs;
+  return idxs.filter(i=>QUESTIONS[i].cat===scope);
+}
+
+/* ===================== 퀴즈 시작 ===================== */
+let state=null;
+function startQuiz(format, scope){
+  const pool=poolFor(scope);
+  state=mkState(format, pool, false, scope);
+  renderQuestion();
+}
+function startWrongQuiz(){
+  if(wrongStore.length===0){alert('아직 틀린 문제가 없습니다.');return;}
+  const format=(state&&state.format)||'mc';
+  state=mkState(format, wrongStore.slice(), true, 'wrong');
+  renderQuestion();
+}
+function mkState(format, pool, fromWrong, scope){
+  const picked=shuffle(pool).slice(0, Math.min(QUIZ_LEN, pool.length));
+  const questions=picked.map(qi=>{
+    const q=QUESTIONS[qi]; const item={qi,q,format};
+    if(format==='mc'){
+      // 오답 보기: 같은 카테고리 정답명 우선, 부족하면 전체 이름 풀에서
+      const sameCat=[...new Set(QUESTIONS.filter((x,i)=>i!==qi && x.cat===q.cat && x.a!==q.a).map(x=>x.a))];
+      let opts=[q.a];
+      const cand=shuffle(sameCat);
+      for(const c of cand){ if(opts.length>=OPTION_COUNT) break; if(!opts.includes(c)) opts.push(c); }
+      // 전체 포켓몬 이름 풀에서 보충
+      if(opts.length<OPTION_COUNT){
+        const pool=shuffle(NAME_POOL);
+        for(const c of pool){ if(opts.length>=OPTION_COUNT) break; if(!opts.includes(c)) opts.push(c); }
+      }
+      item.options=shuffle(opts).slice(0,OPTION_COUNT);
+      if(!item.options.includes(q.a)){ item.options[0]=q.a; item.options=shuffle(item.options); }
+    }
+    return item;
+  });
+  return {format, fromWrong, scope, questions, idx:0, score:0, near:0, missed:[]};
+}
+
+/* ===================== 렌더: 문제 ===================== */
+function renderQuestion(){
+  show('quiz');
+  const it=state.questions[state.idx];
+  const q=it.q, total=state.questions.length;
+
+  document.getElementById('modePill').textContent =
+    (state.fromWrong?'복습 · ':'') + (it.format==='mc'?'객관식':'주관식');
+  document.getElementById('srcPill').textContent = q.src;
+  document.getElementById('qCount').textContent = `${state.idx+1} / ${total}`;
+  document.getElementById('qScore').textContent =
+    `맞힘 ${state.score}` + (state.near?` · 유사 ${state.near}`:'');
+  document.getElementById('qBar').style.width=(state.idx/total*100)+'%';
+
+  document.getElementById('qNum').textContent=`Q${state.idx+1}.`;
+  document.getElementById('qText').textContent=q.q;
+
+  const optBox=document.getElementById('options');
+  const typedWrap=document.getElementById('typedWrap');
+  const submitBtn=document.getElementById('submitBtn');
+  const nextBtn=document.getElementById('nextBtn');
+  const fb=document.getElementById('feedback');
+  fb.innerHTML=''; nextBtn.classList.add('hidden');
+
+  if(it.format==='mc'){
+    typedWrap.classList.add('hidden'); submitBtn.classList.add('hidden');
+    optBox.classList.remove('hidden'); optBox.innerHTML='';
+    const keys=['A','B','C','D'];
+    it.options.forEach((opt,i)=>{
+      const el=document.createElement('button');
+      el.className='opt pop'; el.style.animationDelay=(i*0.04)+'s';
+      el.innerHTML=`<span class="key">${keys[i]}</span><span>${esc(opt)}</span>`;
+      el.onclick=()=>selectMC(el,opt,it);
+      optBox.appendChild(el);
+    });
+  }else{
+    optBox.classList.add('hidden');
+    typedWrap.classList.remove('hidden'); submitBtn.classList.remove('hidden');
+    const inp=document.getElementById('typedInput');
+    inp.value=''; inp.disabled=false; inp.classList.remove('locked');
+    setTimeout(()=>inp.focus(),60);
+    inp.onkeydown=(e)=>{ if(e.key==='Enter'){e.preventDefault(); if(!inp.disabled) submitTyped(); else nextQuestion();} };
+  }
+}
+
+/* ===================== 객관식 채점 ===================== */
+function selectMC(el, chosen, it){
+  document.querySelectorAll('#options .opt').forEach(o=>{o.classList.add('locked');o.onclick=null;});
+  const q=it.q;
+  const fb=document.getElementById('feedback');
+  if(chosen===q.a){
+    el.classList.add('correct'); state.score++;
+    fb.innerHTML='<span class="ok">정답이에요! 🎉</span>';
+  }else{
+    el.classList.add('wrong');
+    document.querySelectorAll('#options .opt').forEach(o=>{
+      if(o.querySelector('span:last-child').textContent===q.a) o.classList.add('correct');
+    });
+    fb.innerHTML='<span class="no">아쉬워요!</span>'+ansBox(q);
+    state.missed.push(it); addWrong(it.qi);
+  }
+  updateScoreLabel(); finishUI();
+}
+
+/* ===================== 주관식 채점 ===================== */
+function submitTyped(){
+  const it=state.questions[state.idx], q=it.q;
+  const inp=document.getElementById('typedInput');
+  const val=inp.value.trim();
+  if(!val){inp.focus();return;}
+  inp.disabled=true; inp.classList.add('locked');
+  document.getElementById('submitBtn').classList.add('hidden');
+  const r=gradeTyped(val,q);
+  const fb=document.getElementById('feedback');
+  if(r==='correct'){
+    state.score++; fb.innerHTML='<span class="ok">정답이에요! 🎉</span>';
+  }else if(r==='near'){
+    state.near++; fb.innerHTML='<span class="near">맞아요! (오타 인정) ✅</span>'+ansBox(q);
+  }else{
+    fb.innerHTML='<span class="no">아쉬워요!</span>'+ansBox(q);
+    state.missed.push(it); addWrong(it.qi);
+  }
+  updateScoreLabel(); finishUI();
+}
+
+function ansBox(q){
+  return `<div class="ansbox"><span class="lab">정답</span><span class="ans">${esc(q.a)}</span></div>`;
+}
+function updateScoreLabel(){
+  document.getElementById('qScore').textContent=`맞힘 ${state.score}`+(state.near?` · 유사 ${state.near}`:'');
+}
+function finishUI(){
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=(state.idx===state.questions.length-1)?'결과 보기 →':'다음 문제 →';
+  nb.classList.remove('hidden'); nb.focus();
+}
+function nextQuestion(){
+  state.idx++;
+  if(state.idx>=state.questions.length) renderResult();
+  else renderQuestion();
+}
+
+/* ===================== 결과 ===================== */
+function renderResult(){
+  show('result');
+  const total=state.questions.length;
+  const got=state.score+state.near;  // 유사정답 포함 맞힌 수
+  document.getElementById('scoreN').textContent=got;
+  document.getElementById('scoreD').textContent=`/ ${total}`;
+  const deg=Math.round(got/total*360);
+  document.getElementById('scoreCircle').style.setProperty('--deg',deg+'deg');
+  const pct=Math.round(got/total*100);
+  let msg;
+  if(pct===100) msg='완벽해요! 진정한 포켓몬 마스터! 🏆';
+  else if(pct>=70) msg='훌륭해요! 거의 다 맞혔어요 👏';
+  else if(pct>=40) msg='좋아요! 틀린 문제를 복습해 봐요 💪';
+  else msg='조금 더 도전해 봐요! 🔥';
+  if(state.near) msg+=` (오타 인정 ${state.near}개 포함)`;
+  document.getElementById('resultMsg').textContent=msg;
+
+  const block=document.getElementById('resultWrongBlock');
+  const rev=document.getElementById('resultRev');
+  const retry=document.getElementById('retryWrongBtn');
+  if(state.missed.length===0){
+    block.classList.add('hidden'); retry.classList.add('hidden');
+  }else{
+    block.classList.remove('hidden'); retry.classList.remove('hidden');
+    rev.innerHTML=state.missed.map(it=>revItem(it.q)).join('');
+  }
+}
+function revItem(q){
+  return `<div class="rev-item">
+    <div class="rev-q">${esc(q.q)}</div>
+    <div class="rev-a">${esc(q.a)}<span class="src">${esc(q.src)}</span></div>
+  </div>`;
+}
+
+/* ===================== 틀린 문제 목록 ===================== */
+function reviewWrong(){
+  show('wronglist');
+  const body=document.getElementById('wrongListBody');
+  const btn=document.getElementById('wrongListQuizBtn');
+  if(wrongStore.length===0){
+    body.innerHTML='<div class="rev-item"><div class="rev-q">아직 틀린 문제가 없어요. 퀴즈를 풀어보세요!</div></div>';
+    btn.disabled=true;
+  }else{
+    btn.disabled=false;
+    body.innerHTML=wrongStore.map(qi=>revItem(QUESTIONS[qi])).join('');
+  }
+}
+
+/* ===================== 분야 선택 ===================== */
+let pendingFormat='mc';
+function openCatPick(format){
+  pendingFormat=format;
+  show('catpick');
+  document.getElementById('catModePill').textContent=(format==='mc'?'객관식':'주관식');
+  const grid=document.getElementById('catGrid');
+  // 데이터에 존재하는 카테고리만, 지정 순서대로
+  const present=CAT_ORDER.filter(c=>QUESTIONS.some(q=>q.cat===c));
+  grid.innerHTML=present.map(c=>{
+    const cnt=QUESTIONS.filter(q=>q.cat===c).length;
+    return `<div class="qcard" onclick="startQuiz('${pendingFormat}','${c}')">
+      <div class="ic">${CAT_ICON[c]||'❓'}</div>
+      <h3>${esc(CAT_LABEL[c]||c)}</h3>
+      <p>${cnt}문제</p>
+    </div>`;
+  }).join('');
+}
+
+/* ===================== 홈 ===================== */
+function updateWrongBadge(){
+  const n=wrongStore.length;
+  document.getElementById('wbadge').textContent=`${n}개`;
+  document.getElementById('wrongCard').classList.toggle('disabled',n===0);
+}
+function renderHome(){
+  updateWrongBadge();
+  document.getElementById('srcNote').textContent=
+    `한국판 · 애니/극장판/도감 · 총 ${QUESTIONS.length}문제`;
+  show('home');
+}
+function goHome(){ renderHome(); }
+
+renderHome();
+
+</script>
+</body>
+</html>
